@@ -6030,7 +6030,7 @@ function exportXlsx(_0x37063f) {
   _0x186a80.remove();
   setTimeout(() => URL.revokeObjectURL(_0x186a80.href), 4000);
 }
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.1.0";
 let updNewV = "";
 let updOff = false;
 let updFrom = "";

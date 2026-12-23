@@ -33,14 +33,11 @@ button.kAct span{max-width:54px;overflow:hidden;text-overflow:ellipsis;white-spa
 #holoSlot::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:4px;--c:linear-gradient(#6ec1ff,#6ec1ff);background:var(--c) 0 0/58px 4px,var(--c) 0 0/4px 58px,var(--c) 100% 0/58px 4px,var(--c) 100% 0/4px 58px,var(--c) 0 100%/58px 4px,var(--c) 0 100%/4px 58px,var(--c) 100% 100%/58px 4px,var(--c) 100% 100%/4px 58px;background-repeat:no-repeat;filter:drop-shadow(0 0 8px rgba(110,193,255,.95))}
 #holoSlot.camon::before{display:none}
 #holo{position:absolute;inset:9%;display:flex;align-items:center;justify-content:center;perspective:700px}
-#holoSlot.camon #holo{visibility:hidden}
 .hRing{position:absolute;inset:0;width:100%;height:100%;fill:none}
 .hRing .r1{stroke:rgba(91,141,239,.35);stroke-width:5}
 .hRing .r2{stroke:#6ea5ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:250 454;transform-origin:50% 50%;animation:hSpin 7s linear infinite;filter:drop-shadow(0 0 6px #6ea5ff)}
 @keyframes hSpin{to{transform:rotate(360deg)}}
 .hFace{position:relative;width:62%;height:auto;transform-style:preserve-3d;animation:hTurn 9s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(110,193,255,.9))}
-.hMesh line{stroke:#9fd4ff;stroke-width:1.1;stroke-linecap:round}
-.hDots circle{fill:#e6f4ff}
 @keyframes hTurn{0%,12%{transform:rotateY(0)}30%,42%{transform:rotateY(-34deg) rotateX(3deg)}62%,74%{transform:rotateY(30deg) rotateX(-2deg)}90%,100%{transform:rotateY(0)}}
 .hScan{position:absolute;left:14%;right:14%;top:18%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8fd0ff,transparent);box-shadow:0 0 10px #6ec1ff;animation:hScan 3.6s ease-in-out infinite}
 @keyframes hScan{0%,100%{top:18%;opacity:.15}50%{top:80%;opacity:.9}}
@@ -50,8 +47,6 @@ button.kAct span{max-width:54px;overflow:hidden;text-overflow:ellipsis;white-spa
 #holoSlot #camModal{position:absolute;inset:0;z-index:5;display:block;padding:0;background:none;backdrop-filter:none}
 #holoSlot #camModal[hidden]{display:none}
 #holoSlot #camModal .cam,#holoSlot #camModal .cam.idle,#holoSlot #camModal .cam.verified{width:100%;height:100%;min-height:0;margin:0;border-radius:22px}
-#holoSlot #camModal .cam:not(.verified){border-color:#19e36b!important;box-shadow:0 0 26px rgba(25,227,107,.5),inset 0 0 18px rgba(25,227,107,.18)!important}
-#holoSlot #camModal .cam::before{--c:linear-gradient(#19e36b,#19e36b)!important;filter:drop-shadow(0 0 10px rgba(25,227,107,1))!important}
 #holoSlot #camModal video{width:100%;height:100%;max-height:none;min-height:0;object-fit:cover}
 #holoSlot #verifyBadge svg{width:104px;height:104px}
 #holoSlot #verifyBadge .v-label{font-size:15px;letter-spacing:1.5px}
@@ -127,4 +122,33 @@ body.wide header#kHead,body.wide #langBox{max-width:none}
   .kQrTx b{font-size:16px}
 }
 #newsBar,#updBar{top:auto!important;bottom:12px!important}
-.hFace{width:56%}
+
+/* 3.1 — mirror camera, mesh states, movable buttons, live pay */
+#holoSlot{--hc:#6ec1ff;--hf:hue-rotate(0deg)}
+#holoSlot.ok{--hc:#19e36b;--hf:hue-rotate(-80deg) saturate(1.5)}
+#holoSlot.bad{--hc:#ff4d5e;--hf:hue-rotate(150deg) saturate(1.8)}
+#holoSlot::before{--c:linear-gradient(var(--hc),var(--hc));filter:drop-shadow(0 0 8px var(--hc));transition:filter .3s}
+#mirror{display:none;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:22px;border:2px solid var(--hc);box-shadow:0 0 26px color-mix(in srgb,var(--hc) 55%,transparent);transition:border-color .3s,box-shadow .3s}
+#holoSlot.live #mirror{display:block}
+#holoSlot.live::before,#holoSlot.camon::before{display:none}
+#holoSlot.bad:not(.live)::before{display:block;animation:kAlarm .32s steps(2) 6}
+#holoSlot.bad #mirror{animation:kAlarm .32s steps(2) 6}
+@keyframes kAlarm{50%{opacity:.35}}
+#holo{z-index:6;pointer-events:none;mix-blend-mode:screen}
+.hRing .r1{stroke:color-mix(in srgb,var(--hc) 35%,transparent)}
+.hRing .r2{stroke:var(--hc);filter:drop-shadow(0 0 6px var(--hc))}
+img.hFace{width:60%;height:auto;filter:var(--hf);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 82%,transparent 100%);transition:filter .3s,opacity .3s;user-select:none}
+#holoSlot.live img.hFace,#holoSlot.camon img.hFace{opacity:.7}
+#holoSlot:has(#camModal:not([hidden]) #camBox.idle) img.hFace{opacity:.22}
+.hScan{background:linear-gradient(90deg,transparent,var(--hc),transparent);box-shadow:0 0 10px var(--hc)}
+#holoSlot #camModal .cam:not(.verified){border-color:var(--hc)!important;box-shadow:0 0 26px color-mix(in srgb,var(--hc) 55%,transparent)!important}
+.secNote{color:#ff7a86!important;font-size:15px!important}
+#kBtns{position:relative;z-index:8}
+button.kb{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+button.kb.settle{transition:transform .5s cubic-bezier(.2,1.45,.4,1),filter .2s}
+button.kb.drag{transition:none;cursor:grabbing;z-index:9;filter:brightness(1.2) drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+button.kb.drag:active{transform:none}
+#kRot{margin-top:12px;opacity:.85}
+#kRot.on{color:#c9ffe2}
+#lpTab td{white-space:nowrap}
+#lpTot{color:#ffd96b}

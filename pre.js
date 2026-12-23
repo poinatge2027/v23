@@ -64,6 +64,22 @@ function ptLiveTx(emp) {
   return ms >= 60000 ? " · ⏱ " + esc(fmtDur(ms)) : "";
 }
 
+/* ---------- live pay: hours worked so far x hourly rate, overtime on top ---------- */
+function ptPayLive(salary, baseDays, hoursDay, workedMin) {
+  var r2 = function (v) { return Math.round((Number(v) || 0) * 100) / 100; };
+  var sal = Number(salary) || 0, bd = Number(baseDays) || 26, hd = Number(hoursDay) || 0;
+  var h = Math.max(0, Number(workedMin) || 0) / 60;
+  if (hd <= 0) return { rate: 0, base: h > 0 ? r2(sal / bd) : 0, ot: 0, total: h > 0 ? r2(sal / bd) : 0, otMin: 0 };
+  var rate = sal / (bd * hd), extra = Math.max(0, h - hd);
+  return { rate: r2(rate), base: r2(rate * Math.min(h, hd)), ot: r2(rate * extra), total: r2(rate * h), otMin: Math.round(extra * 60) };
+}
+function ptOpenMs(emp) {
+  var recs = todayRecs.filter(function (r) { return r.pid === emp.id; }).sort(function (a, b) { return a.ts - b.ts; });
+  var open = null;
+  recs.forEach(function (r) { open = r.type === "in" || r.type === "pin" ? (open == null ? r.ts : open) : null; });
+  return open == null ? 0 : Math.max(0, Date.now() + skew - open);
+}
+
 /* ---------- offline: remember who is who, queue punches ---------- */
 function ptIdentKey(id) {
   if (!id) return "";

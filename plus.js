@@ -59,28 +59,25 @@
     }).join("");
   });
 
-  /* decorative hologram head (wireframe) */
-  var P = [[0, 16], [22, 19], [42, 30], [56, 49], [62, 74], [62, 100], [57, 126], [50, 152], [38, 177], [21, 196], [0, 204],
-    [0, 48], [27, 50], [10, 77], [30, 71], [48, 78], [14, 90], [28, 85], [43, 90], [28, 97], [0, 84], [7, 120], [13, 133], [0, 128], [0, 139],
-    [41, 118], [34, 147], [0, 154], [14, 151], [25, 157], [12, 163], [0, 165], [0, 185], [18, 181]];
-  var E = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [0, 11], [1, 11], [1, 12], [2, 12], [11, 12], [3, 12], [12, 14], [11, 13], [12, 13], [13, 14], [14, 15], [3, 15], [4, 15],
-    [11, 20], [13, 20], [13, 16], [16, 17], [17, 18], [18, 19], [19, 16], [14, 17], [15, 18], [4, 18], [5, 18], [20, 21], [16, 21], [19, 21], [21, 22], [21, 23], [22, 24], [23, 24], [20, 23],
-    [19, 25], [18, 25], [5, 25], [6, 25], [22, 25], [25, 26], [22, 26], [6, 26], [7, 26], [24, 27], [22, 28], [27, 28], [28, 29], [26, 29], [29, 30], [30, 31], [27, 31], [28, 30],
-    [7, 29], [8, 29], [8, 33], [29, 33], [30, 33], [31, 32], [32, 33], [9, 33], [10, 32], [9, 32]];
-  var ln = "", dots = "";
-  [1, -1].forEach(function (s) {
-    E.forEach(function (e) {
-      var a = P[e[0]], b = P[e[1]];
-      if (s < 0 && a[0] === 0 && b[0] === 0) return;
-      ln += "<line x1=\"" + (100 + s * a[0]) + "\" y1=\"" + a[1] + "\" x2=\"" + (100 + s * b[0]) + "\" y2=\"" + b[1] + "\"/>";
-    });
-    P.forEach(function (p) {
-      if (s < 0 && p[0] === 0) return;
-      dots += "<circle cx=\"" + (100 + s * p[0]) + "\" cy=\"" + p[1] + "\" r=\"1.6\"/>";
-    });
-  });
+  var Y = {
+    ar: {
+      k_rot_on: "🔄 دوران البوطونات التلقائي: مفعّل", k_rot_off: "🔄 دوران البوطونات التلقائي: متوقف", k_sec: "🚨 تنبيه للأمن: وجه غير معروف",
+      lp_title: "الأجور في الوقت الحقيقي", lp_in: "دخول", lp_out: "خروج", lp_h: "الساعات", lp_ot: "إضافية", lp_day: "أجرة اليوم", lp_adv: "تسبيقات", lp_net: "صافي الشهر", lp_st: "الحالة", lp_run: "مازال داخل", lp_tot: "أجور اليوم: {v}"
+    },
+    fr: {
+      k_rot_on: "🔄 Rotation auto des boutons : activée", k_rot_off: "🔄 Rotation auto des boutons : arrêtée", k_sec: "🚨 Alerte sécurité : visage non reconnu",
+      lp_title: "Paie en temps réel", lp_in: "Entrée", lp_out: "Sortie", lp_h: "Heures", lp_ot: "Heures sup.", lp_day: "Gagné aujourd'hui", lp_adv: "Avances", lp_net: "Net du mois", lp_st: "Statut", lp_run: "En cours", lp_tot: "Salaire du jour : {v}"
+    },
+    en: {
+      k_rot_on: "🔄 Auto-rotate buttons: on", k_rot_off: "🔄 Auto-rotate buttons: off", k_sec: "🚨 Security alert: face not recognised",
+      lp_title: "Live payroll", lp_in: "In", lp_out: "Out", lp_h: "Hours", lp_ot: "Overtime", lp_day: "Earned today", lp_adv: "Advances", lp_net: "Month net", lp_st: "Status", lp_run: "In progress", lp_tot: "Today's pay: {v}"
+    }
+  };
+  Object.keys(Y).forEach(function (l) { Object.assign(I18N[l], Y[l]); });
+
+  /* face mesh, always turning above the camera */
   $("holo").innerHTML = "<svg class=\"hRing\" viewBox=\"0 0 240 240\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"120\" r=\"112\" class=\"r1\"/><circle cx=\"120\" cy=\"120\" r=\"112\" class=\"r2\"/></svg>" +
-    "<svg class=\"hFace\" viewBox=\"30 8 140 204\" aria-hidden=\"true\"><g class=\"hMesh\">" + ln + "</g><g class=\"hDots\">" + dots + "</g></svg><i class=\"hScan\"></i>";
+    "<img class=\"hFace\" src=\"mesh.jpg\" alt=\"\" draggable=\"false\"><i class=\"hScan\"></i>";
 
   /* camera preview takes the place of the hologram while an employee is being checked */
   var cm = $("camModal"), slot = $("holoSlot");
@@ -101,8 +98,8 @@
   setMode = function () {
     _setMode();
     document.querySelectorAll(".kb").forEach(function (b) { b.classList.toggle("sel", b.dataset.m === mode); });
-    var st = $("kStatus");
-    if (st) st.textContent = t("k_mode", { m: t("k_" + mode) });
+    kPill();
+    rotUi();
     ptAutoUi();
     ptQueueUi();
   };
@@ -112,6 +109,8 @@
     var kiosk = !$("cardP").hidden;
     $("kHome").hidden = kiosk;
     document.body.classList.toggle("kiosk", kiosk);
+    mirrorSync();
+    posApply(false);
   };
   var _loadData = loadData;
   loadData = async function (x) {
@@ -162,7 +161,282 @@
     if (session && tab === "d" && !document.hidden && ptAuto() && !editing()) renderDash();
   }, 15000);
 
+  /* ---------- mirror: the kiosk camera stays on ---------- */
+  var mir = $("mirror"), mStream = null, mBusy = false, mDenied = false;
+  function live(st) { return !!st && st.getVideoTracks().some(function (x) { return x.readyState === "live"; }); }
+  function kioskOn() { return !$("cardP").hidden && !document.hidden; }
+  function mirrorShow() {
+    mir.srcObject = mStream;
+    var p = mir.play();
+    if (p && p.catch) p.catch(function () {});
+    slot.classList.add("live");
+  }
+  function mirrorStop() {
+    if (mStream) {
+      if (camStream === mStream) camStream = null;
+      mStream.getTracks().forEach(function (x) { x.stop(); });
+    }
+    mStream = null;
+    try { mir.srcObject = null; } catch (e) {}
+    slot.classList.remove("live");
+  }
+  async function mirrorStart() {
+    if (!kioskOn() || live(mStream) || mBusy || mDenied || busy || !camSecure() || !camCan()) return;
+    mBusy = true;
+    try {
+      var st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (!kioskOn() || live(mStream)) st.getTracks().forEach(function (x) { x.stop(); });
+      else { mStream = st; mirrorShow(); }
+    } catch (e) {
+      mDenied = true;
+    }
+    mBusy = false;
+  }
+  function mirrorSync() {
+    if (kioskOn()) mirrorStart();
+    else if (!busy) mirrorStop();
+  }
+  var _stopCam = stopCam;
+  stopCam = function () {
+    if (camStream && camStream === mStream && kioskOn()) {
+      camStream = null;
+      var v = $("video");
+      try { v.pause(); v.srcObject = null; } catch (e) {}
+      return;
+    }
+    _stopCam();
+    if (mStream && !live(mStream)) mirrorStop();
+  };
+  var _getCam = getCam;
+  getCam = async function () {
+    if (kioskOn() && live(mStream)) {
+      var v = $("video");
+      camStream = mStream;
+      v.muted = true;
+      v.srcObject = mStream;
+      try { await v.play(); } catch (e) {}
+      for (var i = 0; i < 50 && (!(v.videoWidth > 0) || v.paused); i++) await sleep(100);
+      if (v.videoWidth > 0 && !v.paused) return;
+      mirrorStop();
+    }
+    await _getCam();
+    if (kioskOn() && camStream) {
+      mDenied = false;
+      mStream = camStream;
+      mirrorShow();
+    }
+  };
+  document.addEventListener("visibilitychange", mirrorSync);
+
+  /* ---------- states: scanning (blue) / validated (green, 2 s) / alert (red + beeps) ---------- */
+  var stT = null;
+  function kPill() {
+    var st = $("kStatus");
+    if (st) st.textContent = slot.classList.contains("bad") ? t("k_sec") : slot.classList.contains("ok") ? t("k_done") : t("k_mode", { m: t("k_" + mode) });
+  }
+  function kState(s, ms) {
+    clearTimeout(stT);
+    slot.classList.remove("ok", "bad");
+    if (s) {
+      slot.classList.add(s);
+      stT = setTimeout(function () { kState(""); }, ms);
+    }
+    kPill();
+  }
+  var wasOk = false;
+  new MutationObserver(function () {
+    var ok = $("camBox").classList.contains("verified");
+    if (ok && !wasOk) kState("ok", 2000);
+    wasOk = ok;
+  }).observe($("camBox"), { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(kPill).observe(slot, { attributes: true, attributeFilter: ["class"] });
+  function alarmBeep() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var c = new AC();
+      for (var i = 0; i < 3; i++) {
+        var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + i * 0.32;
+        o.connect(g);
+        g.connect(c.destination);
+        o.type = "square";
+        o.frequency.setValueAtTime(880, t0);
+        g.gain.setValueAtTime(0.0001, c.currentTime);
+        g.gain.setValueAtTime(0.16, t0);
+        g.gain.setValueAtTime(0.0001, t0 + 0.2);
+        o.start(t0);
+        o.stop(t0 + 0.22);
+      }
+      setTimeout(function () { try { c.close(); } catch (e) {} }, 1600);
+    } catch (e) {}
+  }
+  var _showMsg = showMsg;
+  showMsg = function (h, c) {
+    var bad = c === "err" && ["err_noface", "err_faceunk", "err_face"].some(function (k) { return String(h).indexOf(esc(t(k))) >= 0; });
+    _showMsg(bad ? h + "<br><b class=\"secNote\">" + esc(t("k_sec")) + "</b>" : h, c);
+    if (bad) {
+      kState("bad", 4000);
+      alarmBeep();
+    }
+  };
+
+  /* ---------- the four buttons: drag, swap, magnetic settle, auto-rotation ---------- */
+  var box = $("kBtns"), btns = Array.prototype.slice.call(box.querySelectorAll(".kb")), pos = {}, drag = null, sup = false;
+  function lay() { return window.innerWidth >= 820 && window.innerWidth > window.innerHeight ? "d" : "m"; }
+  function posLoad() {
+    try { pos = JSON.parse(localStorage.getItem("pt_kpos") || "{}")[lay()] || {}; } catch (e) { pos = {}; }
+  }
+  function posSave() {
+    try {
+      var all = JSON.parse(localStorage.getItem("pt_kpos") || "{}");
+      all[lay()] = pos;
+      localStorage.setItem("pt_kpos", JSON.stringify(all));
+    } catch (e) {}
+  }
+  function off(b) {
+    var p = pos[b.dataset.m], W = box.offsetWidth || 1;
+    return p ? { x: p.x * W, y: p.y * W } : { x: 0, y: 0 };
+  }
+  function setOff(b, x, y) {
+    var W = box.offsetWidth || 1;
+    pos[b.dataset.m] = { x: x / W, y: y / W };
+  }
+  function posApply(anim) {
+    btns.forEach(function (b) {
+      var o = off(b);
+      b.classList.toggle("settle", !!anim);
+      b.style.transform = o.x || o.y ? "translate(" + o.x + "px," + o.y + "px)" : "";
+    });
+  }
+  /* home = where the grid puts the button, before any move (page coordinates) */
+  function home(b) {
+    return { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
+  }
+  function at(b) {
+    var h = home(b), o = off(b);
+    return { x: h.x + o.x, y: h.y + o.y, w: h.w, h: h.h };
+  }
+  box.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest ? e.target.closest(".kb") : null;
+    if (!b || e.button > 0 || drag) return;
+    var o = off(b);
+    drag = { b: b, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false, r: b.getBoundingClientRect() };
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved) {
+      if (Math.abs(dx) + Math.abs(dy) < 9) return;
+      drag.moved = true;
+      try { drag.b.setPointerCapture(drag.id); } catch (er) {}
+      btns.forEach(function (b) { b.classList.remove("settle"); });
+      drag.b.classList.add("drag");
+    }
+    var k = $("cardP").getBoundingClientRect(), r = drag.r;
+    dx = Math.min(Math.max(dx, 4 - r.left), window.innerWidth - 4 - r.right);
+    dy = Math.min(Math.max(dy, k.top - r.top), k.bottom - r.bottom);
+    drag.x = drag.ox + dx;
+    drag.y = drag.oy + dy;
+    drag.b.style.transform = "translate(" + drag.x + "px," + drag.y + "px)";
+  });
+  function dragEnd(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag, b = d.b;
+    drag = null;
+    if (!d.moved) return;
+    b.classList.remove("drag");
+    sup = true;
+    setTimeout(function () { sup = false; }, 350);
+    if (e.type === "pointercancel" || d.x == null) {
+      posApply(true);
+      return;
+    }
+    var h = home(b), cx = h.x + d.x + h.w / 2, cy = h.y + d.y + h.h / 2;
+    var other = btns.find(function (o) {
+      if (o === b) return false;
+      var a = at(o);
+      return cx > a.x && cx < a.x + a.w && cy > a.y && cy < a.y + a.h;
+    });
+    if (other) {
+      /* swap places */
+      var a = at(other), ho = home(other);
+      setOff(other, h.x + d.ox - ho.x, h.y + d.oy - ho.y);
+      setOff(b, a.x - h.x, a.y - h.y);
+    } else {
+      /* magnet: empty home slots pull the button in, otherwise a soft 8 px grid */
+      var nx = Math.round(d.x / 8) * 8, ny = Math.round(d.y / 8) * 8;
+      btns.forEach(function (o) {
+        var s = home(o);
+        var busySlot = btns.some(function (q) { var p = at(q); return q !== b && Math.abs(p.x - s.x) < 12 && Math.abs(p.y - s.y) < 12; });
+        if (!busySlot && Math.abs(h.x + d.x - s.x) < 38 && Math.abs(h.y + d.y - s.y) < 38) {
+          nx = s.x - h.x;
+          ny = s.y - h.y;
+        }
+      });
+      setOff(b, nx, ny);
+    }
+    posSave();
+    posApply(true);
+  }
+  window.addEventListener("pointerup", dragEnd);
+  window.addEventListener("pointercancel", dragEnd);
+  /* a drag must never count as a press */
+  box.addEventListener("click", function (e) {
+    if (!sup) return;
+    sup = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  window.addEventListener("resize", function () { posLoad(); posApply(false); });
+  function rotOn() {
+    try { return localStorage.getItem("pt_krot") === "1"; } catch (e) { return false; }
+  }
+  function rotUi() {
+    $("kRot").textContent = t(rotOn() ? "k_rot_on" : "k_rot_off");
+    $("kRot").classList.toggle("on", rotOn());
+  }
+  window.kRotToggle = function () {
+    try { localStorage.setItem("pt_krot", rotOn() ? "0" : "1"); } catch (e) {}
+    rotUi();
+  };
+  setInterval(function () {
+    if (!rotOn() || drag || busy || !kioskOn()) return;
+    var spots = btns.map(at);
+    btns.forEach(function (b, i) {
+      var s = spots[(i + 1) % btns.length], h = home(b);
+      setOff(b, s.x - h.x, s.y - h.y);
+    });
+    posSave();
+    posApply(true);
+  }, 5000);
+  posLoad();
+  posApply(false);
+
+  /* ---------- live pay table on the dashboard ---------- */
+  function ptPayTable() {
+    var body = $("lpRows");
+    if (!body || !session) return;
+    var sym = esc(curCode === "MAD" ? "DH" : PT_CUR[curCode] || curCode), sum = 0;
+    var cls = { present: "ok", perm: "flex", left: "late", absent: "off" };
+    body.innerHTML = seen().map(function (e) {
+      var s = dayState(e), ms = ptWorkedMs(e), p = ptPayLive(e.salary, baseDays, e.hours, ms / 60000);
+      var need = Math.round(baseDays * (Number(e.hours) || 0) * 60), adv = advOf(e.id);
+      var net = cents(hoursDue(e.salary, (Number(e.min) || 0) + ptOpenMs(e) / 60000, need) - adv);
+      sum += p.total;
+      return "<tr><td>" + esc(e.name) + (e.job ? "<div class=\"small\">" + esc(e.job) + "</div>" : "") + "</td><td>" + esc(s.first || "--") + "</td><td>" + (s.st === "left" || s.st === "perm" ? esc(s.last) : "--") +
+        "</td><td><b>" + esc(fmtDur(ms)) + "</b></td><td>" + (p.otMin ? esc(fmtMin(p.otMin)) : "--") + "</td><td><b>" + money(p.total) + " " + sym + "</b></td><td>" + money(adv) + " " + sym + "</td><td>" + money(net) + " " + sym +
+        "</td><td><span class=\"badge " + cls[s.st] + "\">" + esc(s.st === "present" ? t("lp_run") : t("d_" + s.st)) + "</span></td></tr>";
+    }).join("");
+    $("lpTot").textContent = t("lp_tot", { v: money(sum) + " " + (curCode === "MAD" ? "DH" : PT_CUR[curCode] || curCode) });
+  }
+  var _renderDash = renderDash;
+  renderDash = function () {
+    _renderDash();
+    ptPayTable();
+  };
+
   applyLang();
+  mirrorSync();
   var k0 = !$("cardP").hidden;
   $("kHome").hidden = k0;
   document.body.classList.toggle("kiosk", k0);
