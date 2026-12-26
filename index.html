@@ -992,7 +992,7 @@ html[dir=ltr] h1{padding-left:14px}
 #ppBox[hidden]{display:none}
 #ppBox input{margin-bottom:8px}
 </style>
-<link rel="stylesheet" href="plus.css?v=3.1.0">
+<link rel="stylesheet" href="plus.css?v=3.3.0">
 </head>
 <body>
 <div class="wrap">
@@ -1039,10 +1039,11 @@ html[dir=ltr] h1{padding-left:14px}
   </div>
   <div class="kRight">
     <div id="kBtns">
-      <button type="button" class="kb kin" data-m="in" onclick="kGo('in')"><svg viewBox="0 0 24 24"><path d="M14 4h4.500A1.500 1.500 0 0 1 20 5.500v13a1.500 1.500 0 0 1-1.500 1.500H14M4 12h10M10.500 8 14 12l-3.500 4"/></svg><span data-i18n="k_in"></span></button>
-      <button type="button" class="kb kout" data-m="out" onclick="kGo('out')"><svg viewBox="0 0 24 24"><path d="M10 4H5.500A1.500 1.500 0 0 0 4 5.500v13A1.500 1.500 0 0 0 5.500 20H10M10 12h10M16.500 8 20 12l-3.500 4"/></svg><span data-i18n="k_out"></span></button>
-      <button type="button" class="kb kpe" data-m="pe" onclick="kGo('pe')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></svg><span data-i18n="k_pe"></span></button>
-      <button type="button" class="kb kpr" data-m="pr" onclick="kGo('pr')"><svg viewBox="0 0 24 24"><path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/></svg><span data-i18n="k_pr"></span></button>
+      <button type="button" id="kSnd" onclick="kSndToggle()" data-i18n-aria="k_snd" data-i18n-title="k_snd"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
+      <button type="button" class="kb kin" data-m="in" onclick="kGo('in')"><span class="gD"><i class="gE"></i><i class="gF"><i class="gS"></i><i class="gR"><i class="gS"></i></i><i class="gL"></i></i><span class="gT"><svg viewBox="0 0 24 24"><path d="M13.5 3.75h3.75a3 3 0 0 1 3 3v10.5a3 3 0 0 1-3 3H13.5"/><path d="M3.75 12h10.5M10.5 8.25 14.25 12l-3.75 3.75"/></svg><span data-i18n="k_in"></span></span></span></button>
+      <button type="button" class="kb kout" data-m="out" onclick="kGo('out')"><span class="gD"><i class="gE"></i><i class="gF"><i class="gS"></i><i class="gR"><i class="gS"></i></i><i class="gL"></i></i><span class="gT"><svg viewBox="0 0 24 24"><path d="M10.5 3.75H6.75a3 3 0 0 0-3 3v10.5a3 3 0 0 0 3 3h3.75"/><path d="M9.75 12h10.5M16.5 8.25 20.25 12l-3.75 3.75"/></svg><span data-i18n="k_out"></span></span></span></button>
+      <button type="button" class="kb kpe" data-m="pe" onclick="kGo('pe')"><span class="gD"><i class="gE"></i><i class="gF"><i class="gS"></i><i class="gR"><i class="gS"></i></i><i class="gL"></i></i><span class="gT"><svg viewBox="0 0 24 24"><path d="M12 3.25 19 6v5.5c0 4.300-2.900 7.600-7 9.25-4.100-1.650-7-4.950-7-9.25V6z"/><path d="m8.75 12 2.25 2.25 4.25-4.5"/></svg><span data-i18n="k_pe"></span></span></span></button>
+      <button type="button" class="kb kpr" data-m="pr" onclick="kGo('pr')"><span class="gD"><i class="gE"></i><i class="gF"><i class="gS"></i><i class="gR"><i class="gS"></i></i><i class="gL"></i></i><span class="gT"><svg viewBox="0 0 24 24"><path d="M8.25 4.75 4 9l4.25 4.25"/><path d="M4.25 9H14.5a5.25 5.25 0 0 1 0 10.5H9"/></svg><span data-i18n="k_pr"></span></span></span></button>
     </div>
     <button type="button" class="linkBtn" id="kRot" onclick="kRotToggle()"></button>
     <button type="button" id="kQR" onclick="kQr()"><svg viewBox="0 0 48 48"><path d="M4 14V7a3 3 0 0 1 3-3h7M34 4h7a3 3 0 0 1 3 3v7M44 34v7a3 3 0 0 1-3 3h-7M14 44H7a3 3 0 0 1-3-3v-7"/><path d="M13 13h8v8h-8zM27 13h8v8h-8zM13 27h8v8h-8zM27 27h3v3h-3zM32 32h3v3h-3zM27 33h2M33 27h2"/></svg><span class="kQrTx"><b data-i18n="k_qr"></b><small data-i18n="k_qr_sub"></small></span></button>
@@ -1127,21 +1128,27 @@ html[dir=ltr] h1{padding-left:14px}
 
 <!-- المدير -->
 <section class="card" id="cardM" hidden>
-  <div class="autoBar"><button type="button" class="autoBtn" onclick="ptAutoToggle()"></button><button type="button" class="autoNow" onclick="loadData(true)" data-i18n="auto_now"></button><span class="autoAt small"></span></div>
-  <div class="section-title" style="margin-top:0">
-    <span data-i18n="m_pay"></span>
-  </div>
+  <div class="pTop"><div class="pTtl"><b id="payHotel"></b><span data-i18n="m_pay"></span></div><div class="livePill wait" role="status" aria-live="off"><i></i><span></span></div></div>
   <div id="mNav">
     <button type="button" onclick="moveMonth(-1)" data-i18n-aria="m_prev">◀</button>
     <div id="mLabel"></div>
     <button type="button" onclick="moveMonth(1)" data-i18n-aria="m_next">▶</button>
   </div>
   <p class="small" data-i18n="m_hint"></p>
-  <div class="table-wrap"><table class="pay">
-    <thead><tr><th>#</th><th data-i18n="th_name"></th><th data-i18n="th_salary"></th><th data-i18n="th_days"></th><th data-i18n="th_due"></th><th data-i18n="th_hours"></th><th data-i18n="th_hdue"></th><th data-i18n="th_adv"></th><th data-i18n="th_rest"></th></tr></thead>
+  <div class="pStats" id="payStats"></div>
+  <div id="payBad"></div>
+  <div id="payWarn"></div>
+  <div class="table-wrap pWrap"><table class="pay pTab">
+    <thead></thead>
     <tbody id="payBody"></tbody>
     <tfoot id="payFoot"></tfoot>
   </table></div>
+  <div class="pInfo">
+    <div><h4 data-i18n="p_lg"></h4><p class="lg good" data-i18n="p_lg1"></p><p class="lg wait" data-i18n="p_lg2"></p><p class="lg bad" data-i18n="p_lg3"></p></div>
+    <div><h4 data-i18n="p_fx"></h4><p id="payFx"></p><p data-i18n="p_fx2"></p><p data-i18n="p_fx3"></p></div>
+    <div><h4 data-i18n="p_how"></h4><ol><li data-i18n="p_h1"></li><li data-i18n="p_h2"></li><li data-i18n="p_h3"></li><li data-i18n="p_h4"></li></ol></div>
+    <div><h4 data-i18n="p_wy"></h4><div class="pWays"><span><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1M15 10v1M9 14.500c1.700 1.700 4.300 1.700 6 0"/></svg><b>Face ID</b><small data-i18n="p_wy1"></small></span><span><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><b>QR Code</b><small data-i18n="p_wy2"></small></span></div></div>
+  </div>
   <div class="row small" id="baseRow"><span data-i18n="m_base"></span><input id="baseDays" type="number" inputmode="numeric" min="1" max="31" onchange="setBase(this.value)"></div>
   <div class="row small curRow"><span data-i18n="cur_pick"></span><select class="curSel" data-i18n-aria="cur_pick" onchange="setCur(this.value)"><option value="MAD">MAD — DH</option><option value="EUR">EUR — €</option><option value="USD">USD — $</option></select></div>
   <button type="button" class="gold" onclick="exportXlsx()" data-i18n="m_export"></button>
@@ -1158,7 +1165,7 @@ html[dir=ltr] h1{padding-left:14px}
 
 <!-- لوحة الحضور -->
 <section class="card" id="cardD" hidden>
-  <div class="autoBar"><button type="button" class="autoBtn" onclick="ptAutoToggle()"></button><button type="button" class="autoNow" onclick="loadData(true)" data-i18n="auto_now"></button><span class="autoAt small"></span></div>
+  <div class="livePill wait" role="status" aria-live="off"><i></i><span></span></div>
   <div id="dCastBox" hidden>
     <div class="section-title" style="margin-top:0"><span data-i18n="c_title"></span></div>
     <div id="dCasts"></div>
@@ -1247,7 +1254,7 @@ html[dir=ltr] h1{padding-left:14px}
 
 <!-- Admin -->
 <section class="card" id="cardB" hidden>
-  <div class="autoBar"><button type="button" class="autoBtn" onclick="ptAutoToggle()"></button><button type="button" class="autoNow" onclick="loadData(true)" data-i18n="auto_now"></button><span class="autoAt small"></span></div>
+  <div class="livePill wait" role="status" aria-live="off"><i></i><span></span></div>
   <div id="bCastBox" hidden>
     <div class="section-title" style="margin-top:0"><span data-i18n="c_title"></span></div>
     <div id="bCasts"></div>
@@ -1258,11 +1265,12 @@ html[dir=ltr] h1{padding-left:14px}
     <button type="button" onclick="moveMonth(1)" data-i18n-aria="m_next">▶</button>
   </div>
   <div class="section-title"><span data-i18n="b_admins_pay"></span></div>
-  <div class="table-wrap"><table class="pay">
-    <thead><tr><th>#</th><th data-i18n="th_name"></th><th data-i18n="th_salary"></th><th data-i18n="th_days"></th><th data-i18n="th_due"></th><th data-i18n="th_hours"></th><th data-i18n="th_hdue"></th><th data-i18n="th_adv"></th><th data-i18n="th_rest"></th></tr></thead>
+  <div class="table-wrap pWrap"><table class="pay pTab">
+    <thead></thead>
     <tbody id="bAdmBody"></tbody>
     <tfoot id="bAdmFoot"></tfoot>
   </table></div>
+  <div id="payWarnB"></div>
   <p class="small" data-i18n="b_staff_rh"></p>
   <div class="row small curRow"><span data-i18n="cur_pick"></span><select class="curSel" data-i18n-aria="cur_pick" onchange="setCur(this.value)"><option value="MAD">MAD — DH</option><option value="EUR">EUR — €</option><option value="USD">USD — $</option></select></div>
   <button type="button" class="gold" onclick="exportXlsx(true)" data-i18n="b_export"></button>
@@ -1464,7 +1472,7 @@ html[dir=ltr] h1{padding-left:14px}
 <div id="pauseOv" hidden role="alert"><div><div class="pz">⏸️</div><b id="pauseTx"></b></div></div>
 <div id="newsBar"><span data-i18n="news"></span><button type="button" onclick="newsOk()" data-i18n="news_ok"></button></div>
 <div id="updBar"><span id="updTx"></span><button type="button" onclick="updNow()" data-i18n="upd_now"></button><button type="button" class="x" onclick="updHide()" aria-label="×">✕</button></div>
-<script src="vendor.js?v=3.1.0"></script>
+<script src="vendor.js?v=3.3.0"></script>
 <script>(function () {
   function _0x2a25a3(_0x19caf7) {
     _0x19caf7.preventDefault();
@@ -1494,8 +1502,9 @@ html[dir=ltr] h1{padding-left:14px}
     }
   }, true);
 })();</script>
-<script src="pre.js?v=3.1.0"></script>
-<script src="app.js?v=3.1.0"></script>
-<script src="plus.js?v=3.1.0"></script>
+<script src="pre.js?v=3.3.0"></script>
+<script src="pay.js?v=3.3.0"></script>
+<script src="app.js?v=3.3.0"></script>
+<script src="plus.js?v=3.3.0"></script>
 </body>
 </html>

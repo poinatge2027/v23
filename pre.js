@@ -22,42 +22,9 @@ function ptSwAllowed() {
   return true;
 }
 
-/* ---------- auto / manual refresh switch ---------- */
-function ptAuto() {
-  try { return localStorage.getItem("pt_auto") !== "0"; } catch (e) { return true; }
-}
-function ptAutoUi() {
-  var on = ptAuto();
-  document.querySelectorAll(".autoBtn").forEach(function (b) {
-    b.textContent = t(on ? "auto_on" : "auto_off");
-    b.classList.toggle("off", !on);
-  });
-}
-function ptAutoToggle() {
-  try { localStorage.setItem("pt_auto", ptAuto() ? "0" : "1"); } catch (e) {}
-  ptAutoUi();
-  if (ptAuto()) loadData(true);
-}
-function ptStamp() {
-  var d = new Date();
-  var s = t("auto_at", { t: p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()) });
-  document.querySelectorAll(".autoAt").forEach(function (e) { e.textContent = s; });
-}
-
-/* ---------- live worked time: now - check-in timestamp ---------- */
+/* ---------- today's worked time, from the stored punches and the last confirmed server time ---------- */
 function ptWorkedMs(emp) {
-  var recs = todayRecs.filter(function (r) { return r.pid === emp.id; }).sort(function (a, b) { return a.ts - b.ts; });
-  var open = null, total = 0;
-  recs.forEach(function (r) {
-    if (r.type === "in" || r.type === "pin") {
-      if (open == null) open = r.ts;
-    } else if (open != null) {
-      total += Math.max(0, r.ts - open);
-      open = null;
-    }
-  });
-  if (open != null) total += Math.max(0, Date.now() + skew - open);
-  return total;
+  return ptSess(todayRecs.filter(function (r) { return r.pid === emp.id; }), ptNow(), emp.hours).ms;
 }
 function ptLiveTx(emp) {
   var ms = ptWorkedMs(emp);
@@ -66,18 +33,10 @@ function ptLiveTx(emp) {
 
 /* ---------- live pay: hours worked so far x hourly rate, overtime on top ---------- */
 function ptPayLive(salary, baseDays, hoursDay, workedMin) {
-  var r2 = function (v) { return Math.round((Number(v) || 0) * 100) / 100; };
-  var sal = Number(salary) || 0, bd = Number(baseDays) || 26, hd = Number(hoursDay) || 0;
+  var sal = Number(salary) || 0, bd = Number(baseDays) || 26, hd = Number(hoursDay) || 8;
   var h = Math.max(0, Number(workedMin) || 0) / 60;
-  if (hd <= 0) return { rate: 0, base: h > 0 ? r2(sal / bd) : 0, ot: 0, total: h > 0 ? r2(sal / bd) : 0, otMin: 0 };
   var rate = sal / (bd * hd), extra = Math.max(0, h - hd);
-  return { rate: r2(rate), base: r2(rate * Math.min(h, hd)), ot: r2(rate * extra), total: r2(rate * h), otMin: Math.round(extra * 60) };
-}
-function ptOpenMs(emp) {
-  var recs = todayRecs.filter(function (r) { return r.pid === emp.id; }).sort(function (a, b) { return a.ts - b.ts; });
-  var open = null;
-  recs.forEach(function (r) { open = r.type === "in" || r.type === "pin" ? (open == null ? r.ts : open) : null; });
-  return open == null ? 0 : Math.max(0, Date.now() + skew - open);
+  return { rate: rate, base: rate * Math.min(h, hd), ot: rate * extra, total: rate * h, otMin: Math.round(extra * 60) };
 }
 
 /* ---------- offline: remember who is who, queue punches ---------- */
@@ -130,6 +89,9 @@ function ptTx(mode, fn) {
 }
 async function ptQueueAdd(p) {
   try {
+    /* the same person pressing the same button again while offline is one operation */
+    var k = ptIdentKey(p), same = (await ptQueueAll()).filter(function (x) { return !x.bad && k && ptIdentKey(x.p) === k; }).pop();
+    if (same && same.p.type === p.type && p.ts - same.p.ts < 5 * 60000) return true;
     await ptTx("readwrite", function (s) { return s.add({ h: HOTEL || "", p: p, at: Date.now() }); });
     ptQueueUi();
     return true;
@@ -140,13 +102,17 @@ async function ptQueueAdd(p) {
 async function ptQueueAll() {
   try {
     var all = await ptTx("readonly", function (s) { return s.getAll(); });
-    return (all || []).filter(function (x) { return x.h === (HOTEL || ""); });
+    return (all || []).filter(function (x) { return x.h === (HOTEL || "") && !x.al; });
   } catch (e) {
     return [];
   }
 }
 async function ptQueueUi() {
-  var n = (await ptQueueAll()).length;
+  var all = await ptQueueAll(), bad = all.filter(function (x) { return x.bad; }), n = all.length - bad.length;
+  if ($("payBad")) $("payBad").innerHTML = bad.map(function (x) {
+    var who = ptOffWho(x.p).name || "?";
+    return "<div class=\"pWarn bad\"><span>" + esc(t("p_w_bad", { n: who, t: x.p.date + " " + x.p.time, k: t("k_" + ({ pout: "pe", pin: "pr" }[x.p.type] || x.p.type)) })) + "</span></div>";
+  }).join("");
   var c = $("offChip");
   if (!c) return;
   c.hidden = !n && navigator.onLine !== false;
@@ -157,27 +123,149 @@ var ptFlushing = false;
 async function ptFlush() {
   if (ptFlushing) return;
   ptFlushing = true;
-  var sent = 0, bad = 0;
   try {
-    var items = await ptQueueAll();
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      var p = Object.assign({}, it.p);
-      if (p.caption) p.caption += "\n" + t("off_tg");
-      var r = await api("punch", p);
-      if (!r.ok && r.err === "net") break;
-      await ptTx("readwrite", function (s) { return s.delete(it.id); });
-      if (r.ok) sent++; else bad++;
-    }
+    /* one tab at a time, so a stored punch is never sent twice */
+    if (navigator.locks) await navigator.locks.request("pt_flush", { ifAvailable: true }, function (l) { return l ? ptFlushRun() : null; });
+    else await ptFlushRun();
   } catch (e) {}
   ptFlushing = false;
-  if (sent) toast(t("off_sent", { n: sent }));
-  else if (bad) toast(t("off_bad", { n: bad }));
+}
+async function ptFlushRun() {
+  var sent = 0, bad = 0, items = (await ptQueueAll()).filter(function (x) { return !x.bad; });
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], p = Object.assign({}, it.p);
+    if (p.caption) p.caption += "\n" + t("off_tg");
+    var r = await api("punch", p);
+    if (!r.ok && (r.err === "net" || r.err === "paused")) break;
+    if (r.ok || r.err === "already") {
+      await ptTx("readwrite", function (s) { return s.delete(it.id); });
+      sent++;
+    } else {
+      /* refused by the server: kept and shown to the management instead of being lost */
+      await ptTx("readwrite", function (s) { return s.put(Object.assign({}, it, { bad: r.err || "?" })); });
+      bad++;
+    }
+  }
+  if (sent) {
+    toast(t("off_sent", { n: sent }));
+    ptRefresh();
+  } else if (bad) toast(t("off_bad", { n: bad }));
   ptQueueUi();
 }
 function ptOffNote() {
   var m = $("msg");
   if (m) m.innerHTML += "<br><b class=\"offNote\">" + esc(t("off_saved")) + "</b>";
+}
+
+/* ---------- wrong punch: photo of the person in the camera frame + who + why, to the company's Telegram ---------- */
+var PT_ALERT = ["https://project--f55e8c52-bc80-43a8-a2e7-1768461b559e.lovable.app/api/public/pinetage-alert", "https://project--f55e8c52-bc80-43a8-a2e7-1768461b559e-dev.lovable.app/api/public/pinetage-alert"];
+async function ptAlertApi(body) {
+  var urls = [location.origin + "/api/public/pinetage-alert"].concat(PT_ALERT);
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var r = await fetch(urls[i], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+      if ((r.headers.get("content-type") || "").indexOf("json") < 0) continue;
+      var j = await r.json();
+      if (j && typeof j.ok === "boolean") return j;
+    } catch (e) {}
+  }
+  return { ok: false, err: "net" };
+}
+function ptKeyName() { return "pt_alert_" + (HOTEL || ""); }
+/* an administrator who signs in on this device links it to the bot saved in the settings; the bot token itself is never stored here */
+var ptLinked = "";
+async function ptLink() {
+  if (!session || !tg || !tg.token || !tg.chat) return;
+  var id = tg.token + "|" + tg.chat;
+  if (ptLinked === id) return;
+  ptLinked = id;
+  var r = await ptAlertApi({ a: "link", token: String(tg.token).trim(), chat: String(tg.chat).trim() });
+  if (r.ok && r.key) {
+    try { localStorage.setItem(ptKeyName(), r.key); } catch (e) {}
+    ptAlertFlush();
+  } else if (r.err === "net") ptLinked = "";
+}
+/* the picture is taken at the very moment of the mistake */
+function ptShot() {
+  var v = [$("video"), $("mirror")].find(function (x) { return x && x.srcObject && x.videoWidth > 0; });
+  if (!v) return null;
+  try {
+    var k = Math.min(1, 640 / v.videoWidth), c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = Math.round(v.videoWidth * k);
+    c.height = Math.round(v.videoHeight * k);
+    g.translate(c.width, 0);
+    g.scale(-1, 1);
+    g.drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.78);
+  } catch (e) {
+    return null;
+  }
+}
+function ptWrongText(kind, err, id, who, d) {
+  var name = who && who.name || "", num = who && who.num != null ? who.num : id && id.num;
+  if (!name && num != null && num !== "") {
+    try {
+      var e = JSON.parse(localStorage.getItem("pt_emps_" + (HOTEL || "")) || "[]").find(function (x) { return String(x.num) === String(num); });
+      name = e ? e.name : "";
+    } catch (er) {}
+  }
+  name = name || id && id.pname || "";
+  var has = num != null && num !== "";
+  var line = name || has ? (name || t("al_w_unk")) + (has ? " — N° " + num : "") : t("al_w_unk");
+  /* somebody else's face on this account: the name is the account, not the person in the photo */
+  if (err === "face" && name) line = t("al_w_acc", { n: line });
+  return "🚨 " + t("al_wrong") + (hotelName ? " — " + hotelName : "") + "\n👤 " + line + "\n🎯 " + t("k_" + kind) + "\n" + (err === "qr" ? t("qr_fail") : ["noface", "faceunk", "face"].indexOf(err) >= 0 ? t("al_r_" + err) : errText({ err: err })) +
+    "\n📅 " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() + "  ⏰ " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+function ptWrong(kind, err, id, who) {
+  if (["net", "paused", "nohotel", "auth", "forbidden", "nogeo"].indexOf(err) >= 0 || !err) return;
+  var pic = ptShot(), text = ptWrongText(kind, err, id, who, new Date(ptClock()));
+  if (!pic) text += "\n" + t("tg_nophoto");
+  ptAlertAdd({ text: text, photo: pic || undefined });
+}
+async function ptAlertAll() {
+  try {
+    return ((await ptTx("readonly", function (s) { return s.getAll(); })) || []).filter(function (x) { return x.al && x.h === (HOTEL || ""); });
+  } catch (e) {
+    return [];
+  }
+}
+/* kept on the device first, then sent: nothing is lost when the connection is down */
+async function ptAlertAdd(p) {
+  try {
+    var old = await ptAlertAll();
+    await ptTx("readwrite", function (s) {
+      old.slice(0, Math.max(0, old.length - 49)).forEach(function (x) { s.delete(x.id); });
+      return s.add({ h: HOTEL || "", al: 1, p: p, at: Date.now() });
+    });
+  } catch (e) {}
+  ptAlertFlush();
+}
+var ptAlerting = false;
+async function ptAlertFlush() {
+  if (ptAlerting) return;
+  ptAlerting = true;
+  try {
+    if (navigator.locks) await navigator.locks.request("pt_alerts", { ifAvailable: true }, function (l) { return l ? ptAlertRun() : null; });
+    else await ptAlertRun();
+  } catch (e) {}
+  ptAlerting = false;
+}
+async function ptAlertRun() {
+  var key = null;
+  try { key = localStorage.getItem(ptKeyName()); } catch (e) {}
+  if (!key) return;
+  var next;
+  while ((next = (await ptAlertAll())[0])) {
+    var r = await ptAlertApi(Object.assign({ a: "alert", key: key }, next.p));
+    if (r.err === "key") {
+      try { localStorage.removeItem(ptKeyName()); } catch (e) {}
+      ptLinked = "";
+    }
+    if (!r.ok && r.err !== "bad") break;
+    var id = next.id;
+    await ptTx("readwrite", function (s) { return s.delete(id); });
+  }
 }
 
 /* ---------- Telegram alerts added to the punch caption ---------- */
@@ -222,6 +310,7 @@ function ptAlerts(kind, punch, who) {
     if (c >= 3) out.push(t("al_red", { n: name, c: c, t: punch.time, m: fmtMin(punch.diff) }));
   }
   if (kind === "out") {
+    if (!who.off && !who.lastIn) out.push(t("al_noin"));
     var endM = mins(sc.end), startM = mins(sc.start);
     if (endM != null) {
       var dl = ((endM - nowM) % 1440 + 1440) % 1440;
@@ -287,7 +376,6 @@ function ptExpectedDays() {
   return cur ? Math.min(baseDays, Math.round(baseDays * n.getDate() / dim)) : baseDays;
 }
 function ptSheet4(list) {
-  var h2 = function (m) { return Math.round(m / 60 * 100) / 100; };
   var ym = viewY + "-" + p2(viewM + 1), exp = ptExpectedDays(), n = new Date();
   var auto = t("x2_auto"), man = t("x2_manual");
   var rows = [];
@@ -297,24 +385,24 @@ function ptSheet4(list) {
   rows.push([["#", 1], [t("th_name"), 1], [cur("x2_sal"), 1], [cur("x2_drate"), 1], [cur("x2_hrate"), 1], [t("x2_hday"), 1], [t("x2_pres"), 1], [t("x2_need"), 1], [t("x2_abs"), 1], [t("x2_done"), 1], [t("x2_mh"), 1], [t("x2_eff"), 1], [t("x2_miss"), 1], [t("x2_ot"), 1], [cur("x2_gross"), 1], [cur("x2_adv"), 1], [t("x2_mapd"), 1], [cur("x2_mapa"), 1], [cur("x2_net"), 1]]);
   var first = 4, sum = function (k) { return list.reduce(function (a, x) { return a + (Number(k(x)) || 0); }, 0); };
   list.forEach(function (x, i) {
-    var r = i + first, done = h2(x.min), need = h2(x.need);
+    var r = i + first, done = x.min / 60, need = x.need / 60;
     rows.push([[x.num, 2], [x.name, 2], [x.salary, 4],
-      [{ f: "IF($F$2>0,ROUND(C" + r + "/$F$2,2),0)", v: baseDays > 0 ? cents(x.salary / baseDays) : 0 }, 3],
-      [{ f: "IF(H" + r + ">0,ROUND(C" + r + "/H" + r + ",2),0)", v: need > 0 ? cents(x.salary / need) : 0 }, 3],
+      [{ f: "IF($F$2>0,C" + r + "/$F$2,0)", v: baseDays > 0 ? x.salary / baseDays : 0 }, 3],
+      [{ f: "IF(F" + r + ">0,D" + r + "/F" + r + ",0)", v: x.rate }, 3],
       [x.hours, 4], [x.days, 4],
-      [{ f: "F" + r + "*$F$2", v: need }, 3],
+      [{ f: "F" + r + "*G" + r, v: need }, 3],
       [{ f: "MAX(0,$J$2-G" + r + ")", v: Math.max(0, exp - x.days) }, 3],
       [done, 4], ["", 4],
       [{ f: "IF(AND($H$2=\"" + man + "\",K" + r + "<>\"\"),K" + r + ",J" + r + ")", v: done }, 3],
-      [{ f: "MAX(0,ROUND(H" + r + "-L" + r + ",2))", v: Math.max(0, cents(need - done)) }, 3],
-      [h2(x.ot), 4],
-      [{ f: "IF(H" + r + ">0,ROUND(C" + r + "*MIN(L" + r + ",H" + r + ")/H" + r + ",2),0)", v: x.hdue }, 3],
+      [{ f: "MAX(0,H" + r + "-L" + r + ")", v: Math.max(0, need - done) }, 3],
+      [{ f: "MAX(0,L" + r + "-H" + r + ")", v: Math.max(0, done - need) }, 3],
+      [{ f: "L" + r + "*E" + r, v: x.hdue }, 3],
       [x.adv, 4], [0, 4], [0, 4],
-      [{ f: "ROUND(O" + r + "-P" + r + "-R" + r + ",2)", v: x.rest }, 6]]);
+      [{ f: "O" + r + "-P" + r + "-R" + r, v: x.rest }, 6]]);
   });
   if (list.length) {
-    var last = first + list.length - 1, S = function (c, v) { return [{ f: "ROUND(SUM(" + c + first + ":" + c + last + "),2)", v: cents(v) }, 5]; };
-    rows.push([[t("total"), 5], ["", 5], S("C", sum(function (x) { return x.salary; })), ["", 5], ["", 5], ["", 5], S("G", sum(function (x) { return x.days; })), S("H", sum(function (x) { return h2(x.need); })), S("I", sum(function (x) { return Math.max(0, exp - x.days); })), S("J", sum(function (x) { return h2(x.min); })), ["", 5], S("L", sum(function (x) { return h2(x.min); })), S("M", sum(function (x) { return Math.max(0, cents(h2(x.need) - h2(x.min))); })), S("N", sum(function (x) { return h2(x.ot); })), S("O", sum(function (x) { return x.hdue; })), S("P", sum(function (x) { return x.adv; })), S("Q", 0), S("R", 0), [{ f: "ROUND(SUM(S" + first + ":S" + last + "),2)", v: cents(sum(function (x) { return x.rest; })) }, 6]]);
+    var last = first + list.length - 1, S = function (c, v) { return [{ f: "SUM(" + c + first + ":" + c + last + ")", v: v }, 5]; };
+    rows.push([[t("total"), 5], ["", 5], S("C", sum(function (x) { return x.salary; })), ["", 5], ["", 5], ["", 5], S("G", sum(function (x) { return x.days; })), S("H", sum(function (x) { return x.need / 60; })), S("I", sum(function (x) { return Math.max(0, exp - x.days); })), S("J", sum(function (x) { return x.min / 60; })), ["", 5], S("L", sum(function (x) { return x.min / 60; })), S("M", sum(function (x) { return x.miss / 60; })), S("N", sum(function (x) { return x.ot / 60; })), S("O", sum(function (x) { return x.hdue; })), S("P", sum(function (x) { return x.adv; })), S("Q", 0), S("R", 0), [{ f: "SUM(S" + first + ":S" + last + ")", v: sum(function (x) { return x.rest; }) }, 6]]);
   }
   rows.push([]);
   rows.push([[t("x2_note"), 0]]);

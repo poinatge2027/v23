@@ -3040,14 +3040,18 @@ function today() {
   const _0x48111e = new Date();
   return p2(_0x48111e.getDate()) + "/" + p2(_0x48111e.getMonth() + 1) + "/" + _0x48111e.getFullYear();
 }
-async function loadData(_0x4b6801) {
+let ptSeq = 0;
+let ptSeen = 0;
+async function loadData(_0x4b6801, ptAutoRun) {
   if (!session) {
     return false;
   }
   const _0x1d009e = new Date();
+  const ptYm = viewY + "-" + p2(viewM + 1);
+  const ptN = ++ptSeq;
   const _0x347d3c = await api("data", {
     code: session.code,
-    ym: viewY + "-" + p2(viewM + 1),
+    ym: ptYm,
     today: today(),
     nowHm: p2(_0x1d009e.getHours()) + ":" + p2(_0x1d009e.getMinutes()),
     sync: !!_0x4b6801
@@ -3055,13 +3059,20 @@ async function loadData(_0x4b6801) {
   if (!session) {
     return false;
   }
+  if (ptYm !== viewY + "-" + p2(viewM + 1) || ptN < ptSeen) {
+    return false;
+  }
   if (!_0x347d3c.ok) {
-    toast(errText(_0x347d3c));
+    ptLost();
+    if (!ptAutoRun || _0x347d3c.err !== "net") {
+      toast(errText(_0x347d3c));
+    }
     if (_0x347d3c.err === "auth") {
       logoutAdmin();
     }
     return false;
   }
+  ptSeen = ptN;
   session.role = _0x347d3c.role;
   session.name = _0x347d3c.name;
   employees = _0x347d3c.staff || [];
@@ -3090,8 +3101,18 @@ async function loadData(_0x4b6801) {
   gev = _0x347d3c.gev || [];
   late = _0x347d3c.late || [];
   casts = _0x347d3c.casts || [];
+  ptGot(_0x347d3c.now);
+  ptLink();
+  await ptTail();
+  if (!session || ptYm !== viewY + "-" + p2(viewM + 1)) {
+    return false;
+  }
   loadAvatars();
   faceBackfill();
+  if (ptAutoRun && editing()) {
+    ptPaint();
+    return true;
+  }
   renderWorkers();
   renderManager();
   if (tab === "b" && allowed("b")) {
@@ -3320,6 +3341,9 @@ function logoutAdmin() {
   advances = [];
   closeAdv();
   todayRecs = [];
+  ptAsOf = 0;
+  ptSync = { ok: false, at: 0 };
+  ptNext = { k: "", r: [] };
   permits = [];
   ops = [];
   tg = null;
@@ -3836,6 +3860,9 @@ async function scanQR() {
     const _0x54cbad = await readQR();
     $("scanBar").hidden = true;
     if (!_0x54cbad) {
+      if (!scanStop) {
+        ptWrong(mode, "qr");
+      }
       closeCam();
       if (!scanStop) {
         showMsg(esc(t("qr_fail")), "err");
@@ -3881,6 +3908,7 @@ async function faceIn() {
     const _0x42e691 = await faceScan(12000);
     $("faceTx").hidden = true;
     if (!_0x42e691) {
+      ptWrong(mode, "noface");
       closeCam();
       showMsg(esc(t("err_noface")) + "<br>" + esc(t("face_fallback")), "err");
       return;
@@ -4051,6 +4079,7 @@ async function runPoint(_0x146f7f, _0x1c2e28, _0x35585d, _0x4a0837) {
     ptWhoKeep(_0x1c2e28, _0x5ee430);
   }
   if (!_0x5ee430.ok) {
+    ptWrong(_0x146f7f, _0x5ee430.err, _0x1c2e28, _0x5ee430);
     closeCam();
     showMsg(esc(errText(_0x5ee430)), "err");
     return;
@@ -4133,6 +4162,7 @@ async function runPoint(_0x146f7f, _0x1c2e28, _0x35585d, _0x4a0837) {
       }
       if (_0x572cb4 === "skip") {
         if (_0xfc7567) {
+          ptWrong(_0x146f7f, "noface", _0x1c2e28, _0x5ee430);
           closeCam();
           showMsg(esc(t("err_noface")), "err");
           return;
@@ -4162,6 +4192,7 @@ async function runPoint(_0x146f7f, _0x1c2e28, _0x35585d, _0x4a0837) {
       _0x14dbae = await faceScan(12000);
       $("faceTx").hidden = true;
       if (!_0x14dbae) {
+        ptWrong(_0x146f7f, "noface", _0x1c2e28, _0x5ee430);
         closeCam();
         showMsg(esc(t("err_noface")), "err");
         return;
@@ -4169,7 +4200,7 @@ async function runPoint(_0x146f7f, _0x1c2e28, _0x35585d, _0x4a0837) {
     }
     _0x16180b = await capturePhoto();
   }
-  const _0x5f47d6 = new Date();
+  const _0x5f47d6 = new Date(ptClock());
   const _0x3a1b06 = p2(_0x5f47d6.getHours()) + ":" + p2(_0x5f47d6.getMinutes());
   const _0x3383a = p2(_0x5f47d6.getDate()) + "/" + p2(_0x5f47d6.getMonth() + 1) + "/" + _0x5f47d6.getFullYear();
   const _0x121339 = Object.assign({
@@ -4231,6 +4262,7 @@ async function runPoint(_0x146f7f, _0x1c2e28, _0x35585d, _0x4a0837) {
     }
   }
   if (!_0x268556.ok) {
+    ptWrong(_0x146f7f, _0x268556.err, _0x1c2e28, _0x5ee430);
     closeCam();
     showMsg(esc(errText(_0x268556)), "err");
     return;
@@ -4757,50 +4789,11 @@ function daysPresent(_0x3e2a11, _0x1191a4) {
   });
   return _0x508f22.size;
 }
-function calcDue(_0x233c9c, _0x347db1, _0x30e2e8) {
-  _0x233c9c = Number(_0x233c9c) || 0;
-  _0x347db1 = Number(_0x347db1) || 0;
-  _0x30e2e8 = Number(_0x30e2e8) || 26;
-  return cents(_0x233c9c * Math.min(_0x347db1, _0x30e2e8) / _0x30e2e8);
-}
-function hoursDue(_0x29580a, _0x2112ab, _0x47a15a) {
-  _0x29580a = Number(_0x29580a) || 0;
-  if (_0x47a15a > 0) {
-    return cents(_0x29580a * Math.min(Math.max(0, _0x2112ab), _0x47a15a) / _0x47a15a);
-  } else {
-    return 0;
-  }
-}
 function advOf(_0xa74a85) {
   return cents(advances.reduce((_0x3bae7a, _0x1e879c) => _0x3bae7a + (_0x1e879c.pid === _0xa74a85 ? Number(_0x1e879c.amount) || 0 : 0), 0));
 }
-function payroll(_0x2282a7) {
-  return (_0x2282a7 || employees).map(_0x463785 => {
-    const _0x103ada = daysPresent(_0x463785, records);
-    const _0x22008c = Number(_0x463785.hours) || 0;
-    const _0x45e5dc = Math.round(baseDays * _0x22008c * 60);
-    const _0x491031 = Number(_0x463785.min) || 0;
-    const _0x3c6d08 = records.filter(_0x15f5ab => _0x15f5ab.pid === _0x463785.id);
-    const _0x36df67 = _0x13173f => _0x3c6d08.reduce((_0x345ce0, _0x4f1a6a) => _0x345ce0 + (_0x13173f(_0x4f1a6a) ? Number(_0x4f1a6a.diff) || 0 : 0), 0);
-    return {
-      id: _0x463785.id,
-      num: _0x463785.num,
-      name: _0x463785.name,
-      salary: Number(_0x463785.salary) || 0,
-      days: _0x103ada,
-      lateMin: _0x36df67(_0xd9a2d7 => _0xd9a2d7.type === "in" && _0xd9a2d7.cls === "late"),
-      brk: _0x36df67(_0x1e4dc5 => _0x1e4dc5.type === "pin"),
-      emp: _0x463785,
-      due: calcDue(_0x463785.salary, _0x103ada, baseDays),
-      hours: _0x22008c,
-      need: _0x45e5dc,
-      min: _0x491031,
-      ot: Number(_0x463785.ot) || 0,
-      hdue: hoursDue(_0x463785.salary, _0x491031, _0x45e5dc),
-      adv: advOf(_0x463785.id),
-      rest: cents(hoursDue(_0x463785.salary, _0x491031, _0x45e5dc) - advOf(_0x463785.id))
-    };
-  });
+function payroll(ptList) {
+  return ptPayroll(ptList);
 }
 async function setSalary(_0x418b4f, _0x194d5d) {
   const _0x38b89e = findEmp(_0x418b4f);
@@ -4864,13 +4857,8 @@ async function setBase(_0xeac8ac) {
     loadData();
   }
 }
-function payTable(_0x159726, _0x41d320, _0x1778de) {
-  const _0x31d9fe = t("cur");
-  $(_0x41d320).innerHTML = _0x159726.map(_0x33c2d5 => "<tr><td>" + esc(_0x33c2d5.num) + "</td><td>" + esc(_0x33c2d5.name) + "</td><td><input type=\"number\" inputmode=\"decimal\" min=\"0\" value=\"" + esc(_0x33c2d5.salary) + "\" aria-label=\"" + esc(t("th_salary") + " " + _0x33c2d5.name) + "\" onchange=\"setSalary(" + q(_0x33c2d5.id) + ",this.value)\"></td><td>" + _0x33c2d5.days + "</td><td class=\"due\">" + money(_0x33c2d5.due) + " " + esc(_0x31d9fe) + "</td><td class=\"hrs" + (_0x33c2d5.min >= _0x33c2d5.need ? " full" : "") + "\" title=\"" + esc(_0x33c2d5.min >= _0x33c2d5.need ? t("h_done") : "") + "\"><span class=\"ltr\">" + (_0x33c2d5.min >= _0x33c2d5.need ? "✔ " : "") + esc(fmtMin(_0x33c2d5.min) + " / " + fmtMin(_0x33c2d5.need)) + "</span>" + (_0x33c2d5.ot > 0 ? "<div class=\"small ot\">⏱️ " + esc(t("ot_lbl", {
-    h: fmtMin(_0x33c2d5.ot)
-  })) + "</div>" : "") + "</td><td class=\"due\">" + money(_0x33c2d5.hdue) + " " + esc(_0x31d9fe) + "</td><td><button type=\"button\" class=\"alt advBtn\" aria-label=\"" + esc(t("th_adv") + " " + _0x33c2d5.name) + "\" onclick=\"openAdv(" + q(_0x33c2d5.id) + ")\"><span class=\"ltr\">" + money(_0x33c2d5.adv) + "</span> ➕</button></td><td class=\"due" + (_0x33c2d5.rest < 0 ? " neg" : "") + "\"><span class=\"ltr\">" + money(_0x33c2d5.rest) + "</span> " + esc(_0x31d9fe) + "</td></tr>").join("") || "<tr><td colspan=\"9\" style=\"text-align:center\">" + esc(t("w_none")) + "</td></tr>";
-  const _0x404eb0 = _0x1ac439 => _0x159726.reduce((_0x5b02ad, _0x233845) => _0x5b02ad + _0x233845[_0x1ac439], 0);
-  $(_0x1778de).innerHTML = "<tr><td colspan=\"2\">" + esc(t("total")) + "</td><td>" + money(_0x404eb0("salary")) + "</td><td>" + _0x404eb0("days") + "</td><td class=\"tot\">" + money(_0x404eb0("due")) + " " + esc(_0x31d9fe) + "</td><td><span class=\"ltr\">" + esc(fmtMin(_0x404eb0("min")) + " / " + fmtMin(_0x404eb0("need"))) + "</span></td><td class=\"tot\">" + money(_0x404eb0("hdue")) + " " + esc(_0x31d9fe) + "</td><td><span class=\"ltr\">" + money(_0x404eb0("adv")) + "</span></td><td class=\"tot" + (_0x404eb0("rest") < 0 ? " neg" : "") + "\"><span class=\"ltr\">" + money(_0x404eb0("rest")) + "</span> " + esc(_0x31d9fe) + "</td></tr>";
+function payTable(ptRows, ptBody, ptFoot) {
+  ptRender(ptRows, ptBody, ptFoot);
 }
 let advEmp = null;
 function renderAdv() {
@@ -5735,11 +5723,7 @@ function editing() {
   const _0x17d670 = document.activeElement;
   return !!$("editArea").innerHTML || !!$("editAreaB").innerHTML || !$("cdModal").hidden || !$("phModal").hidden || !!_0x17d670 && /^(INPUT|SELECT|TEXTAREA)$/.test(_0x17d670.tagName);
 }
-setInterval(() => {
-  if (session && ADMIN.indexOf(tab) >= 0 && allowed(tab) && !document.hidden && !editing() && ptAuto()) {
-    loadData();
-  }
-}, 15000);
+setInterval(ptRefresh, 15000);
 const CRC_T = (() => {
   const _0x254daa = [];
   for (let _0x284012 = 0; _0x284012 < 256; _0x284012++) {
@@ -5809,10 +5793,10 @@ function xCell(_0x31dd15, _0x3308a6, _0x155739) {
     return "<c r=\"" + _0x103513 + "\" t=\"str\"><f>" + esc(_0x155739.f) + "</f><v>" + esc(_0x155739.v) + "</v></c>";
   }
   if (_0x155739 && _0x155739.f) {
-    return "<c r=\"" + _0x103513 + "\"><f>" + esc(_0x155739.f) + "</f><v>" + _0x155739.v + "</v></c>";
+    return "<c r=\"" + _0x103513 + "\" s=\"3\"><f>" + esc(_0x155739.f) + "</f><v>" + _0x155739.v + "</v></c>";
   }
   if (typeof _0x155739 === "number") {
-    return "<c r=\"" + _0x103513 + "\"><v>" + _0x155739 + "</v></c>";
+    return "<c r=\"" + _0x103513 + "\"" + (_0x155739 % 1 ? " s=\"3\"" : "") + "><v>" + _0x155739 + "</v></c>";
   }
   return "<c r=\"" + _0x103513 + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">" + esc(_0x155739) + "</t></is></c>";
 }
@@ -5823,12 +5807,12 @@ function buildXlsx(_0x2361a7) {
   const _0x5d981e = _0x2361a7 ? payroll(admins).concat(payroll(employees)) : payroll(employees);
   const _0x2c654c = viewY + "-" + p2(viewM + 1);
   const _0xbfcb88 = baseDays;
-  const _0x344c1a = [[t("x_month"), _0x2c654c], ["#", t("th_name"), t("th_salary"), t("th_days"), t("th_due")]];
+  const _0x344c1a = [[t("x_month"), _0x2c654c], ["#", t("th_name"), t("th_salary"), t("th_days"), t("x_hdone"), t("p_due")]];
   _0x5d981e.forEach((_0x4ea854, _0x4cca4d) => {
     const _0x32e863 = _0x4cca4d + 3;
-    _0x344c1a.push([_0x4ea854.num, _0x4ea854.name, _0x4ea854.salary, _0x4ea854.days, {
-      f: "ROUND(C" + _0x32e863 + "*MIN(D" + _0x32e863 + "," + _0xbfcb88 + ")/" + _0xbfcb88 + ",2)",
-      v: _0x4ea854.due
+    _0x344c1a.push([_0x4ea854.num, _0x4ea854.name, _0x4ea854.salary, _0x4ea854.days, _0x4ea854.min / 60, {
+      f: "C" + _0x32e863 + "/" + _0xbfcb88 + "/" + PT_H_DAY + "*E" + _0x32e863,
+      v: _0x4ea854.hdue
     }]);
   });
   const _0x278d0c = _0x571728 => _0x5d981e.reduce((_0x1b0a70, _0x3a2116) => _0x1b0a70 + _0x3a2116[_0x571728], 0);
@@ -5842,23 +5826,26 @@ function buildXlsx(_0x2361a7) {
       v: _0x278d0c("days")
     }, {
       f: "SUM(E3:E" + _0x16ac05 + ")",
-      v: _0x278d0c("due")
+      v: _0x278d0c("min") / 60
+    }, {
+      f: "SUM(F3:F" + _0x16ac05 + ")",
+      v: _0x278d0c("hdue")
     }]);
   }
-  const _0x5e6c4f = _0x36cd5f => Math.round(_0x36cd5f / 60 * 100) / 100;
+  const _0x5e6c4f = _0x36cd5f => _0x36cd5f / 60;
   const _0x31910c = t("x_yes");
   const _0x472bfb = t("x_no");
-  const _0x445da0 = [[t("x_month"), _0x2c654c, t("x_mdays"), new Date(viewY, viewM + 1, 0).getDate(), t("m_base"), _0xbfcb88], ["#", t("th_name"), t("th_salary"), t("x_hday"), t("x_need"), t("x_hdone"), t("x_full"), t("th_hdue"), t("th_ot")]];
+  const _0x445da0 = [[t("x_month"), _0x2c654c, t("x_mdays"), new Date(viewY, viewM + 1, 0).getDate(), t("m_base"), _0xbfcb88], ["#", t("th_name"), t("th_salary"), t("th_days"), t("x_need"), t("x_hdone"), t("x_full"), t("th_hdue"), t("th_ot")]];
   _0x5d981e.forEach((_0x2ba758, _0x22270a) => {
     const _0x47d24c = _0x22270a + 3;
-    _0x445da0.push([_0x2ba758.num, _0x2ba758.name, _0x2ba758.salary, _0x2ba758.hours, {
-      f: "D" + _0x47d24c + "*$F$1",
+    _0x445da0.push([_0x2ba758.num, _0x2ba758.name, _0x2ba758.salary, _0x2ba758.days, {
+      f: "D" + _0x47d24c + "*" + PT_H_DAY,
       v: _0x5e6c4f(_0x2ba758.need)
     }, _0x5e6c4f(_0x2ba758.min), {
       f: "IF(F" + _0x47d24c + ">=E" + _0x47d24c + ",\"" + _0x31910c + "\",\"" + _0x472bfb + "\")",
       v: _0x2ba758.min >= _0x2ba758.need ? _0x31910c : _0x472bfb
     }, {
-      f: "IF(E" + _0x47d24c + ">0,ROUND(C" + _0x47d24c + "*MIN(F" + _0x47d24c + ",E" + _0x47d24c + ")/E" + _0x47d24c + ",2),0)",
+      f: "C" + _0x47d24c + "/$F$1/" + PT_H_DAY + "*F" + _0x47d24c,
       v: _0x2ba758.hdue
     }, _0x5e6c4f(_0x2ba758.ot)]);
   });
@@ -5866,7 +5853,10 @@ function buildXlsx(_0x2361a7) {
     _0x445da0.push([t("total"), "", {
       f: "SUM(C3:C" + _0x16ac05 + ")",
       v: _0x278d0c("salary")
-    }, "", {
+    }, {
+      f: "SUM(D3:D" + _0x16ac05 + ")",
+      v: _0x278d0c("days")
+    }, {
       f: "SUM(E3:E" + _0x16ac05 + ")",
       v: _0x5e6c4f(_0x278d0c("need"))
     }, {
@@ -5880,40 +5870,6 @@ function buildXlsx(_0x2361a7) {
       v: _0x5e6c4f(_0x278d0c("ot"))
     }]);
   }
-  const _0x502a24 = _0x1f0fe1 => {
-    const _0x444a27 = Math.max(0, Math.round(_0x1f0fe1));
-    return Math.floor(_0x444a27 / 60) + "h " + p2(_0x444a27 % 60);
-  };
-  const _0x40a355 = new Date();
-  const _0x4d9a7b = viewY === _0x40a355.getFullYear() && viewM === _0x40a355.getMonth();
-  const _0x1bd3dc = [[t("x_month"), _0x2c654c, t("cur_pick"), curCode, t("m_base"), _0xbfcb88], ["#", t("th_name"), t("th_days"), t("x_hm"), t("x_hrate"), t("x_drate"), t("x_late"), t("x_break"), t("th_ot"), {
-    f: "\"" + t("x_sal") + " (\"&$D$1&\")\"",
-    v: t("x_sal") + " (" + curCode + ")"
-  }, t("x_status"), t("th_adv"), t("th_rest")]];
-  _0x5d981e.forEach((_0x841485, _0xecc02) => {
-    const _0x4eefdb = _0xecc02 + 3;
-    const _0x5353f5 = _0x4d9a7b ? dayState(_0x841485.emp) : null;
-    _0x1bd3dc.push([_0x841485.num, _0x841485.name, _0x841485.days, _0x502a24(_0x841485.min), _0x841485.need > 0 ? cents(_0x841485.salary / (_0x841485.need / 60)) : 0, cents(_0x841485.salary / _0xbfcb88), _0x502a24(_0x841485.lateMin) + "min", _0x502a24(_0x841485.brk) + "min", _0x502a24(_0x841485.ot), _0x841485.hdue, _0x5353f5 ? t("d_" + _0x5353f5.st) + (_0x5353f5.late ? " · " + t("x_late") + " " + _0x502a24(_0x5353f5.lateBy) + "min" : "") : "", _0x841485.adv, {
-      f: "ROUND(J" + _0x4eefdb + "-L" + _0x4eefdb + ",2)",
-      v: _0x841485.rest
-    }]);
-  });
-  if (_0x5d981e.length) {
-    _0x1bd3dc.push([t("total"), "", {
-      f: "SUM(C3:C" + _0x16ac05 + ")",
-      v: _0x278d0c("days")
-    }, _0x502a24(_0x278d0c("min")), "", "", _0x502a24(_0x278d0c("lateMin")) + "min", _0x502a24(_0x278d0c("brk")) + "min", _0x502a24(_0x278d0c("ot")), {
-      f: "ROUND(SUM(J3:J" + _0x16ac05 + "),2)",
-      v: cents(_0x278d0c("hdue"))
-    }, "", {
-      f: "ROUND(SUM(L3:L" + _0x16ac05 + "),2)",
-      v: cents(_0x278d0c("adv"))
-    }, {
-      f: "ROUND(SUM(M3:M" + _0x16ac05 + "),2)",
-      v: cents(_0x278d0c("rest"))
-    }]);
-  }
-  const _0x3c74f9 = "<dataValidations count=\"1\"><dataValidation type=\"list\" allowBlank=\"1\" sqref=\"D1\"><formula1>\"" + ptCurList() + "\"</formula1></dataValidation></dataValidations>";
   const _0x1bfcf4 = [[t("th_name"), "#", t("th_date"), t("th_time"), t("th_type")]];
   records.forEach(_0x2fb4d0 => _0x1bfcf4.push([_0x2fb4d0.name, _0x2fb4d0.num == null ? "" : _0x2fb4d0.num, _0x2fb4d0.date, _0x2fb4d0.time, statusText(_0x2fb4d0)]));
   const _0x58087c = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
@@ -5934,7 +5890,7 @@ function buildXlsx(_0x2361a7) {
     text: ptStylesXml()
   }, {
     name: "xl/worksheets/sheet1.xml",
-    text: xSheet(_0x344c1a, [14, 26, 16, 14, 16])
+    text: xSheet(_0x344c1a, [14, 26, 16, 14, 16, 16])
   }, {
     name: "xl/worksheets/sheet2.xml",
     text: xSheet(_0x1bfcf4, [26, 10, 14, 10, 24])
@@ -6030,7 +5986,7 @@ function exportXlsx(_0x37063f) {
   _0x186a80.remove();
   setTimeout(() => URL.revokeObjectURL(_0x186a80.href), 4000);
 }
-const APP_VERSION = "3.1.0";
+const APP_VERSION = "3.3.0";
 let updNewV = "";
 let updOff = false;
 let updFrom = "";

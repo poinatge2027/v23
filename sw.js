@@ -1,5 +1,5 @@
-const V = "pinetage-v41";
-const CORE = ["./", "index.html", "plus.css", "vendor.js", "pre.js", "app.js", "plus.js", "manifest.webmanifest", "logo.svg", "icon-192.png", "icon-512.png", "bg.jpg", "mesh.jpg"];
+const V = "pinetage-v43";
+const CORE = ["./", "index.html", "plus.css", "vendor.js", "pre.js", "pay.js", "app.js", "plus.js", "manifest.webmanifest", "logo.svg", "icon-192.png", "icon-512.png", "bg.jpg", "mesh.jpg"];
 const HEAVY = ["face.js", "face.bin"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE).then(() => {

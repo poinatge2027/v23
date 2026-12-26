@@ -2,7 +2,7 @@
 (function () {
   var X = {
     ar: {
-      news: "✨ جديد: واجهة مبسطة بكاميرا الوجه، العمل بدون إنترنت، إنذارات تيليغرام وإكسيل احترافي — بياناتك محفوظة", k_cam_on: "الكاميرا نشطة - التعرف على الوجه", k_in: "دخول", k_out: "خروج", k_pe: "خروج بإذن", k_pr: "العودة",
+      news: "✨ جديد: أزرار كريستال راقية، وأي غلط في التسجيل يصل إلى تيليغرام مع صورة صاحبه — بياناتك محفوظة", al_wrong: "خطأ في التسجيل", al_r_noface: "❌ لم يظهر وجهه أمام الكاميرا", al_r_faceunk: "⛔ وجه غير معروف في النظام", al_r_face: "⛔ الوجه ليس وجه صاحب الحساب", al_w_unk: "شخص غير معروف", al_w_acc: "الحساب المستعمل: {n}", al_noin: "⚠️ خروج بدون تسجيل دخول قبله", k_cam_on: "الكاميرا نشطة - التعرف على الوجه", k_in: "دخول", k_out: "خروج", k_pe: "خروج بإذن", k_pr: "العودة",
       k_qr: "مسح QR Code", k_qr_sub: "(خيار احتياطي للبطاقة)", k_more: "⌨️ خيارات أخرى: الرقم أو الهاتف", k_home: "الحضور",
       k_ready: "جاهز — اختر العملية", k_mode: "العملية: {m}", k_pe_hint: "🎫 اكتب رمز الإذن (6 أرقام) ثم اضغط على الوجه أو QR",
       k_done: "تم التسجيل بنجاح — شكراً لك",
@@ -10,7 +10,6 @@
       off_sent: "✅ تم إرسال {n} تسجيل محفوظ", off_bad: "⚠️ {n} تسجيل محفوظ رفضه السيرفر", off_tg: "📴 سُجّل بدون إنترنت وأُرسل لاحقاً",
       al_red: "🔴🔴 إنذار عاجل: {n} تأخر {c} مرات هذا الشهر — ⏰ {t} (تأخر {m})", al_early: "⚠️ خروج قبل الوقت بـ {m} (نهاية الدوام {t})",
       al_short: "🔴 ساعات ناقصة: {m} (اشتغل {w} من {n})", al_ot: "➕ ساعات إضافية: {m}",
-      auto_on: "🔄 الحساب التلقائي كل 15 ثانية: مفعّل", auto_off: "✋ الوضع اليدوي — اضغط للتفعيل", auto_now: "تحديث الآن", auto_at: "آخر تحديث {t}",
       x2_title: "PINETAGE — كشف الأجور", x2_mode: "وضع الحساب", x2_auto: "AUTO", x2_manual: "MANUEL", x2_exp: "أيام العمل المنتظرة", x2_upd: "تاريخ التحديث",
       x2_sal: "الأجرة الشهرية", x2_drate: "أجرة اليوم", x2_hrate: "أجرة الساعة", x2_hday: "ساعات/اليوم", x2_pres: "أيام الحضور", x2_need: "الساعات المحددة",
       x2_abs: "أيام الغياب", x2_done: "الساعات الفعلية", x2_mh: "ساعات يدوية", x2_eff: "الساعات المحتسبة", x2_miss: "الساعات الناقصة", x2_ot: "ساعات إضافية",
@@ -18,7 +17,7 @@
       x2_note: "الخانات الصفراء قابلة للتعديل. غيّر الوضع إلى MANUEL لاحتساب «ساعات يدوية»، وغيّر العملة من القائمة. كل المجاميع تُحسب تلقائياً."
     },
     fr: {
-      news: "✨ Nouveau : écran simplifié avec caméra, mode hors ligne, alertes Telegram et Excel professionnel — vos données sont conservées", k_cam_on: "Caméra active - reconnaissance faciale", k_in: "Entrée", k_out: "Sortie", k_pe: "Sortie autorisée", k_pr: "Retour",
+      news: "✨ Nouveau : boutons en cristal, et chaque erreur de pointage arrive sur Telegram avec la photo — vos données sont conservées", al_wrong: "Erreur de pointage", al_r_noface: "❌ Visage non visible devant la caméra", al_r_faceunk: "⛔ Visage inconnu du système", al_r_face: "⛔ Le visage n'est pas celui du titulaire du compte", al_w_unk: "Personne inconnue", al_w_acc: "Compte utilisé : {n}", al_noin: "⚠️ Sortie sans entrée enregistrée avant", k_cam_on: "Caméra active - reconnaissance faciale", k_in: "Entrée", k_out: "Sortie", k_pe: "Sortie autorisée", k_pr: "Retour",
       k_qr: "Scanner le QR Code", k_qr_sub: "(option de secours avec la carte)", k_more: "⌨️ Autres options : numéro ou téléphone", k_home: "Pointage",
       k_ready: "Prêt — choisissez l'opération", k_mode: "Opération : {m}", k_pe_hint: "🎫 Saisissez le code d'autorisation (6 chiffres), puis visage ou QR",
       k_done: "Pointage enregistré — merci",
@@ -26,7 +25,6 @@
       off_sent: "✅ {n} pointage(s) enregistré(s) hors ligne envoyé(s)", off_bad: "⚠️ {n} pointage(s) hors ligne refusé(s) par le serveur", off_tg: "📴 Pointé hors ligne, envoyé plus tard",
       al_red: "🔴🔴 ALERTE URGENTE : {n} en retard {c} fois ce mois — ⏰ {t} (retard {m})", al_early: "⚠️ Départ anticipé de {m} (fin prévue {t})",
       al_short: "🔴 Heures manquantes : {m} (travaillé {w} sur {n})", al_ot: "➕ Heures supplémentaires : {m}",
-      auto_on: "🔄 Calcul automatique toutes les 15 s : activé", auto_off: "✋ Mode manuel — appuyez pour activer", auto_now: "Actualiser", auto_at: "Mis à jour {t}",
       x2_title: "PINETAGE — Fiche de paie", x2_mode: "Mode de calcul", x2_auto: "AUTO", x2_manual: "MANUEL", x2_exp: "Jours attendus", x2_upd: "Mis à jour le",
       x2_sal: "Salaire mensuel", x2_drate: "Salaire/jour", x2_hrate: "Salaire/heure", x2_hday: "Heures/jour", x2_pres: "Jours présents", x2_need: "Heures prévues",
       x2_abs: "Jours d'absence", x2_done: "Heures réelles", x2_mh: "Heures manuelles", x2_eff: "Heures retenues", x2_miss: "Heures manquantes", x2_ot: "Heures sup.",
@@ -34,7 +32,7 @@
       x2_note: "Les cases jaunes sont modifiables. Passez le mode sur MANUEL pour utiliser « Heures manuelles », changez la devise dans la liste. Tous les totaux se recalculent seuls."
     },
     en: {
-      news: "✨ New: simpler screen with face camera, offline mode, Telegram alerts and a professional Excel — your data is kept", k_cam_on: "Camera active - face recognition", k_in: "Check in", k_out: "Check out", k_pe: "Permitted exit", k_pr: "Return",
+      news: "✨ New: crystal buttons, and every wrong punch reaches Telegram with the photo — your data is kept", al_wrong: "Wrong punch", al_r_noface: "❌ No face visible in front of the camera", al_r_faceunk: "⛔ Face unknown to the system", al_r_face: "⛔ The face is not the account owner's", al_w_unk: "Unknown person", al_w_acc: "Account used: {n}", al_noin: "⚠️ Check-out without a check-in before it", k_cam_on: "Camera active - face recognition", k_in: "Check in", k_out: "Check out", k_pe: "Permitted exit", k_pr: "Return",
       k_qr: "Scan QR Code", k_qr_sub: "(backup option with the card)", k_more: "⌨️ Other options: number or phone", k_home: "Attendance",
       k_ready: "Ready — choose an action", k_mode: "Action: {m}", k_pe_hint: "🎫 Type the permit code (6 digits), then use face or QR",
       k_done: "Attendance recorded — thank you",
@@ -42,7 +40,6 @@
       off_sent: "✅ {n} offline punch(es) sent", off_bad: "⚠️ {n} offline punch(es) rejected by the server", off_tg: "📴 Recorded offline, sent later",
       al_red: "🔴🔴 URGENT ALERT: {n} late {c} times this month — ⏰ {t} (late {m})", al_early: "⚠️ Left {m} early (shift ends {t})",
       al_short: "🔴 Missing hours: {m} (worked {w} of {n})", al_ot: "➕ Overtime: {m}",
-      auto_on: "🔄 Automatic calculation every 15 s: on", auto_off: "✋ Manual mode — tap to turn on", auto_now: "Refresh now", auto_at: "Updated {t}",
       x2_title: "PINETAGE — Payroll sheet", x2_mode: "Calculation mode", x2_auto: "AUTO", x2_manual: "MANUAL", x2_exp: "Expected days", x2_upd: "Updated on",
       x2_sal: "Monthly salary", x2_drate: "Daily rate", x2_hrate: "Hourly rate", x2_hday: "Hours/day", x2_pres: "Days present", x2_need: "Scheduled hours",
       x2_abs: "Days absent", x2_done: "Actual hours", x2_mh: "Manual hours", x2_eff: "Counted hours", x2_miss: "Missing hours", x2_ot: "Overtime hours",
@@ -74,6 +71,51 @@
     }
   };
   Object.keys(Y).forEach(function (l) { Object.assign(I18N[l], Y[l]); });
+  var P = {
+    ar: {
+      m_hint: "اكتب الأجر الشهري لكل عامل، والباقي يُحسب تلقائياً من أوقات الدخول والخروج.", k_snd: "صوت الأزرار",
+      p_name: "الاسم", p_month: "الشهر", p_salary: "الأجر المتفق عليه", p_days: "أيام الحضور", p_need: "الساعات المقررة", p_done: "الساعات الفعلية", p_due: "المستحق", p_adv: "التسبيقات", p_rest: "الباقي للأداء", p_total: "المجموع",
+      p_day: "{n} يوم", p_rate: "الساعة: {r}", p_ago: "تم التحديث تلقائياً منذ {s} ثانية", p_last: "في انتظار التحديث — آخر بيانات مؤكدة {t}", p_load: "جاري التحديث…",
+      p_st_work: "يعمل الآن", p_st_off: "خارج العمل", p_st_none: "لم يسجل الحضور",
+      p_since: "يعمل الآن منذ {t}", p_noout: "دخول بدون خروج: {n}", p_short: "نقص {h}", p_extra: "إضافي {h}", p_full: "أكمل ساعاته", p_nohours: "لا توجد ساعات",
+      p_over: "تسبيقات زائدة", p_waiting: "في انتظار التحديث", p_sofar: "مستحق حتى الآن", p_topay: "مستحق للأداء", p_zero: "لا شيء للأداء",
+      p_s_due: "إجمالي المستحقات", p_s_adv: "مجموع التسبيقات", p_s_n: "عدد العمال", p_s_h: "مجموع الساعات",
+      p_w_out: "{n}: دخول {t} بدون تسجيل خروج — هذه المدة غير محسوبة", p_w_auto: "{n}: خروج تلقائي سجله النظام {t} — يرجى التحقق", p_w_bad: "{n}: {k} {t} حُفظ بدون إنترنت ورفضه السيرفر — غير محسوب",
+      p_lg: "حالات العرض", p_lg1: "مستحق للأداء", p_lg2: "يعمل الآن أو في انتظار التحديث", p_lg3: "نقص في الساعات أو تسبيقات زائدة",
+      p_fx: "معادلة الحساب", p_fx1: "الأجر الشهري ÷ {d} يوم ÷ {h} ساعات = ثمن الساعة", p_fx2: "المستحق = الساعات الفعلية × ثمن الساعة", p_fx3: "الباقي للأداء = المستحق − التسبيقات",
+      p_how: "كيف يعمل النظام؟", p_h1: "العامل يدخل بوجهه أو QR", p_h2: "يبدأ احتساب الساعات تلقائياً", p_h3: "تحديث كل 15 ثانية بدون تدخل يدوي", p_h4: "عند الخروج يتوقف الحساب",
+      p_wy: "طرق التسجيل", p_wy1: "بالكاميرا", p_wy2: "بطاقة العامل"
+    },
+    fr: {
+      m_hint: "Écrivez le salaire mensuel de chaque employé : le reste se calcule tout seul à partir des entrées et sorties.", k_snd: "Son des boutons",
+      p_name: "Nom", p_month: "Mois", p_salary: "Salaire convenu", p_days: "Jours présents", p_need: "Heures prévues", p_done: "Heures réelles", p_due: "Dû", p_adv: "Avances", p_rest: "Reste à payer", p_total: "Total",
+      p_day: "{n} j", p_rate: "Heure : {r}", p_ago: "Mis à jour automatiquement il y a {s} s", p_last: "En attente de mise à jour — dernières données confirmées à {t}", p_load: "Mise à jour…",
+      p_st_work: "Travaille", p_st_off: "Hors travail", p_st_none: "Non pointé",
+      p_since: "Travaille depuis {t}", p_noout: "Entrée sans sortie : {n}", p_short: "Manque {h}", p_extra: "Sup. {h}", p_full: "Heures complètes", p_nohours: "Aucune heure",
+      p_over: "Avances en trop", p_waiting: "En attente de mise à jour", p_sofar: "Dû jusqu'à maintenant", p_topay: "À payer", p_zero: "Rien à payer",
+      p_s_due: "Total dû", p_s_adv: "Total des avances", p_s_n: "Employés", p_s_h: "Total des heures",
+      p_w_out: "{n} : entrée {t} sans sortie — cette durée n'est pas comptée", p_w_auto: "{n} : sortie enregistrée automatiquement {t} — à vérifier", p_w_bad: "{n} : {k} {t} enregistré hors ligne et refusé par le serveur — non compté",
+      p_lg: "Couleurs", p_lg1: "Montant à payer", p_lg2: "Travaille ou attend la mise à jour", p_lg3: "Heures manquantes ou avances en trop",
+      p_fx: "Calcul", p_fx1: "Salaire mensuel ÷ {d} jours ÷ {h} h = prix de l'heure", p_fx2: "Dû = heures réelles × prix de l'heure", p_fx3: "Reste à payer = dû − avances",
+      p_how: "Comment ça marche ?", p_h1: "L'employé entre avec son visage ou son QR", p_h2: "Les heures se comptent automatiquement", p_h3: "Mise à jour toutes les 15 s, sans rien toucher", p_h4: "À la sortie, le calcul s'arrête",
+      p_wy: "Pointage", p_wy1: "Par caméra", p_wy2: "Carte de l'employé"
+    },
+    en: {
+      m_hint: "Type each worker's monthly pay: the rest is calculated from the check-in and check-out times.", k_snd: "Button sound",
+      p_name: "Name", p_month: "Month", p_salary: "Agreed salary", p_days: "Days present", p_need: "Planned hours", p_done: "Actual hours", p_due: "Due", p_adv: "Advances", p_rest: "Left to pay", p_total: "Total",
+      p_day: "{n} d", p_rate: "Hour: {r}", p_ago: "Updated automatically {s} s ago", p_last: "Waiting for an update — last confirmed data {t}", p_load: "Updating…",
+      p_st_work: "Working now", p_st_off: "Off work", p_st_none: "Not checked in",
+      p_since: "Working since {t}", p_noout: "Check-in without check-out: {n}", p_short: "Short by {h}", p_extra: "Overtime {h}", p_full: "Hours complete", p_nohours: "No hours",
+      p_over: "Advances exceed pay", p_waiting: "Waiting for an update", p_sofar: "Due so far", p_topay: "To pay", p_zero: "Nothing to pay",
+      p_s_due: "Total due", p_s_adv: "Total advances", p_s_n: "Workers", p_s_h: "Total hours",
+      p_w_out: "{n}: check-in {t} without a check-out — this time is not counted", p_w_auto: "{n}: check-out recorded automatically {t} — please verify", p_w_bad: "{n}: {k} {t} saved offline and refused by the server — not counted",
+      p_lg: "Colours", p_lg1: "Amount to pay", p_lg2: "Working or waiting for an update", p_lg3: "Missing hours or too many advances",
+      p_fx: "Calculation", p_fx1: "Monthly salary ÷ {d} days ÷ {h} h = hourly rate", p_fx2: "Due = actual hours × hourly rate", p_fx3: "Left to pay = due − advances",
+      p_how: "How it works", p_h1: "The worker enters with face or QR", p_h2: "Hours start counting automatically", p_h3: "Updated every 15 s, nothing to press", p_h4: "At check-out the count stops",
+      p_wy: "Check-in methods", p_wy1: "By camera", p_wy2: "Worker's card"
+    }
+  };
+  Object.keys(P).forEach(function (l) { Object.assign(I18N[l], P[l]); });
 
   /* face mesh, always turning above the camera */
   $("holo").innerHTML = "<svg class=\"hRing\" viewBox=\"0 0 240 240\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"120\" r=\"112\" class=\"r1\"/><circle cx=\"120\" cy=\"120\" r=\"112\" class=\"r2\"/></svg>" +
@@ -98,9 +140,9 @@
   setMode = function () {
     _setMode();
     document.querySelectorAll(".kb").forEach(function (b) { b.classList.toggle("sel", b.dataset.m === mode); });
+    if (!drag) posApply(false);
     kPill();
     rotUi();
-    ptAutoUi();
     ptQueueUi();
   };
   var _showTab = showTab;
@@ -113,10 +155,10 @@
     posApply(false);
   };
   var _loadData = loadData;
-  loadData = async function (x) {
-    var r = await _loadData(x);
+  loadData = async function (x, auto) {
+    var r = await _loadData(x, auto);
     if (r) {
-      ptStamp();
+      ptPill();
       ptEmpsKeep();
     }
     return r;
@@ -152,14 +194,21 @@
     var h = $("kHotel");
     if (h && h.textContent !== hotelName) h.textContent = hotelName || "";
   }, 2000);
-  window.addEventListener("online", function () { ptQueueUi(); ptFlush(); boot(); });
-  window.addEventListener("offline", ptQueueUi);
+  window.addEventListener("online", function () {
+    ptQueueUi();
+    ptTimeSync();
+    boot();
+    ptFlush().then(ptRefresh, ptRefresh);
+    ptAlertFlush();
+  });
+  window.addEventListener("offline", function () { ptQueueUi(); ptPill(); });
+  document.addEventListener("visibilitychange", ptRefresh);
+  ptTimeSync();
+  setInterval(ptTimeSync, 600000);
   setInterval(ptFlush, 30000);
+  setInterval(ptAlertFlush, 30000);
   setTimeout(ptFlush, 4000);
-  /* live dashboard time, recomputed from timestamps every 15 s */
-  setInterval(function () {
-    if (session && tab === "d" && !document.hidden && ptAuto() && !editing()) renderDash();
-  }, 15000);
+  setInterval(ptPill, 1000);
 
   /* ---------- mirror: the kiosk camera stays on ---------- */
   var mir = $("mirror"), mStream = null, mBusy = false, mDenied = false;
@@ -280,47 +329,50 @@
     }
   };
 
-  /* ---------- the four buttons: drag, swap, magnetic settle, auto-rotation ---------- */
-  var box = $("kBtns"), btns = Array.prototype.slice.call(box.querySelectorAll(".kb")), pos = {}, drag = null, sup = false;
-  function lay() { return window.innerWidth >= 820 && window.innerWidth > window.innerHeight ? "d" : "m"; }
+  /* ---------- the four crystal keys: drag, swap, magnetic settle, auto-rotation ---------- */
+  var box = $("kBtns"), btns = Array.prototype.slice.call(box.querySelectorAll(".kb")), ord = null, drag = null, sup = false;
+  /* places 0-3: top left, top right, bottom left, bottom right */
+  function ordNow() { return ord || (lang === "ar" ? ["out", "in", "pr", "pe"] : ["in", "out", "pe", "pr"]); }
   function posLoad() {
-    try { pos = JSON.parse(localStorage.getItem("pt_kpos") || "{}")[lay()] || {}; } catch (e) { pos = {}; }
-  }
-  function posSave() {
     try {
-      var all = JSON.parse(localStorage.getItem("pt_kpos") || "{}");
-      all[lay()] = pos;
-      localStorage.setItem("pt_kpos", JSON.stringify(all));
+      var o = JSON.parse(localStorage.getItem("pt_kord") || "null");
+      if (Array.isArray(o) && o.slice().sort().join() === "in,out,pe,pr") ord = o;
     } catch (e) {}
   }
-  function off(b) {
-    var p = pos[b.dataset.m], W = box.offsetWidth || 1;
-    return p ? { x: p.x * W, y: p.y * W } : { x: 0, y: 0 };
+  function posSave() {
+    try { localStorage.setItem("pt_kord", JSON.stringify(ord)); } catch (e) {}
   }
-  function setOff(b, x, y) {
-    var W = box.offsetWidth || 1;
-    pos[b.dataset.m] = { x: x / W, y: y / W };
-  }
+  /* puts every key in its place; with anim it glides there from where it is now */
   function posApply(anim) {
+    var was = btns.map(function (b) { return b.getBoundingClientRect(); });
     btns.forEach(function (b) {
-      var o = off(b);
-      b.classList.toggle("settle", !!anim);
-      b.style.transform = o.x || o.y ? "translate(" + o.x + "px," + o.y + "px)" : "";
+      var i = ordNow().indexOf(b.dataset.m);
+      b.classList.remove("settle", "s0", "s1", "s2", "s3");
+      b.classList.add("s" + i);
+      b.style.transform = "";
+    });
+    if (!anim) return;
+    btns.forEach(function (b, i) {
+      var r = b.getBoundingClientRect();
+      b.style.transform = "translate(" + (was[i].left - r.left) + "px," + (was[i].top - r.top) + "px)";
+    });
+    void box.offsetWidth;
+    btns.forEach(function (b) {
+      b.classList.add("settle");
+      b.style.transform = "";
     });
   }
-  /* home = where the grid puts the button, before any move (page coordinates) */
-  function home(b) {
-    return { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
-  }
-  function at(b) {
-    var h = home(b), o = off(b);
-    return { x: h.x + o.x, y: h.y + o.y, w: h.w, h: h.h };
+  /* the key whose place is closest to the finger */
+  function under(x, y, me) {
+    return btns.find(function (o) {
+      var r = o.getBoundingClientRect();
+      return o !== me && x > r.left && x < r.right && y > r.top && y < r.bottom;
+    });
   }
   box.addEventListener("pointerdown", function (e) {
     var b = e.target.closest ? e.target.closest(".kb") : null;
     if (!b || e.button > 0 || drag) return;
-    var o = off(b);
-    drag = { b: b, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false, r: b.getBoundingClientRect() };
+    drag = { b: b, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, r: b.getBoundingClientRect(), to: null };
   });
   window.addEventListener("pointermove", function (e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -332,50 +384,30 @@
       btns.forEach(function (b) { b.classList.remove("settle"); });
       drag.b.classList.add("drag");
     }
-    var k = $("cardP").getBoundingClientRect(), r = drag.r;
-    dx = Math.min(Math.max(dx, 4 - r.left), window.innerWidth - 4 - r.right);
+    /* the keys never leave their own area, so they cannot cover the camera */
+    var k = box.getBoundingClientRect(), r = drag.r;
+    dx = Math.min(Math.max(dx, k.left - r.left), k.right - r.right);
     dy = Math.min(Math.max(dy, k.top - r.top), k.bottom - r.bottom);
-    drag.x = drag.ox + dx;
-    drag.y = drag.oy + dy;
-    drag.b.style.transform = "translate(" + drag.x + "px," + drag.y + "px)";
+    drag.b.style.transform = "translate(" + dx + "px," + dy + "px)";
+    drag.to = under(r.left + r.width / 2 + dx, r.top + r.height / 2 + dy, drag.b);
+    btns.forEach(function (b) { b.classList.toggle("over", b === drag.to); });
   });
   function dragEnd(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    var d = drag, b = d.b;
+    var d = drag;
     drag = null;
     if (!d.moved) return;
-    b.classList.remove("drag");
+    d.b.classList.remove("drag");
+    btns.forEach(function (b) { b.classList.remove("over"); });
     sup = true;
     setTimeout(function () { sup = false; }, 350);
-    if (e.type === "pointercancel" || d.x == null) {
-      posApply(true);
-      return;
+    if (d.to && e.type !== "pointercancel") {
+      var o = ordNow().slice(), i = o.indexOf(d.b.dataset.m), j = o.indexOf(d.to.dataset.m);
+      o[i] = d.to.dataset.m;
+      o[j] = d.b.dataset.m;
+      ord = o;
+      posSave();
     }
-    var h = home(b), cx = h.x + d.x + h.w / 2, cy = h.y + d.y + h.h / 2;
-    var other = btns.find(function (o) {
-      if (o === b) return false;
-      var a = at(o);
-      return cx > a.x && cx < a.x + a.w && cy > a.y && cy < a.y + a.h;
-    });
-    if (other) {
-      /* swap places */
-      var a = at(other), ho = home(other);
-      setOff(other, h.x + d.ox - ho.x, h.y + d.oy - ho.y);
-      setOff(b, a.x - h.x, a.y - h.y);
-    } else {
-      /* magnet: empty home slots pull the button in, otherwise a soft 8 px grid */
-      var nx = Math.round(d.x / 8) * 8, ny = Math.round(d.y / 8) * 8;
-      btns.forEach(function (o) {
-        var s = home(o);
-        var busySlot = btns.some(function (q) { var p = at(q); return q !== b && Math.abs(p.x - s.x) < 12 && Math.abs(p.y - s.y) < 12; });
-        if (!busySlot && Math.abs(h.x + d.x - s.x) < 38 && Math.abs(h.y + d.y - s.y) < 38) {
-          nx = s.x - h.x;
-          ny = s.y - h.y;
-        }
-      });
-      setOff(b, nx, ny);
-    }
-    posSave();
     posApply(true);
   }
   window.addEventListener("pointerup", dragEnd);
@@ -387,7 +419,67 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
-  window.addEventListener("resize", function () { posLoad(); posApply(false); });
+
+  /* press: the key goes down and light runs through the glass, with a short mechanical-electronic click */
+  var ac = null;
+  function sndOn() {
+    try { return localStorage.getItem("pt_snd") !== "0"; } catch (e) { return true; }
+  }
+  function sndUi() {
+    $("kSnd").classList.toggle("off", !sndOn());
+    $("kSnd").setAttribute("aria-pressed", String(sndOn()));
+  }
+  function click3d() {
+    if (!sndOn()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = ac || new AC();
+      if (ac.state === "suspended") ac.resume().catch(function () {});
+      var t0 = ac.currentTime + 0.005, n = Math.floor(ac.sampleRate * 0.03), buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+      [0, 0.07].forEach(function (dt, i) {
+        var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = buf;
+        f.type = "bandpass";
+        f.frequency.value = i ? 3400 : 1900;
+        g.gain.value = i ? 0.16 : 0.3;
+        s.connect(f);
+        f.connect(g);
+        g.connect(ac.destination);
+        s.start(t0 + dt);
+      });
+      var o = ac.createOscillator(), v = ac.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(620, t0 + 0.05);
+      o.frequency.exponentialRampToValueAtTime(1240, t0 + 0.13);
+      v.gain.setValueAtTime(0.0001, t0);
+      v.gain.setValueAtTime(0.0001, t0 + 0.05);
+      v.gain.exponentialRampToValueAtTime(0.07, t0 + 0.08);
+      v.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.connect(v);
+      v.connect(ac.destination);
+      o.start(t0 + 0.05);
+      o.stop(t0 + 0.28);
+    } catch (e) {}
+  }
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".kb") : null;
+    if (!b) return;
+    click3d();
+    b.classList.remove("press");
+    void b.offsetWidth;
+    b.classList.add("press");
+  }, true);
+  box.addEventListener("animationend", function (e) {
+    if (e.animationName === "gPress") e.target.closest(".kb").classList.remove("press");
+  });
+  window.kSndToggle = function () {
+    try { localStorage.setItem("pt_snd", sndOn() ? "0" : "1"); } catch (e) {}
+    sndUi();
+    click3d();
+  };
+  sndUi();
   function rotOn() {
     try { return localStorage.getItem("pt_krot") === "1"; } catch (e) { return false; }
   }
@@ -401,11 +493,9 @@
   };
   setInterval(function () {
     if (!rotOn() || drag || busy || !kioskOn()) return;
-    var spots = btns.map(at);
-    btns.forEach(function (b, i) {
-      var s = spots[(i + 1) % btns.length], h = home(b);
-      setOff(b, s.x - h.x, s.y - h.y);
-    });
+    /* every key moves one place clockwise */
+    var o = ordNow();
+    ord = [o[2], o[0], o[3], o[1]];
     posSave();
     posApply(true);
   }, 5000);
@@ -419,12 +509,10 @@
     var sym = esc(curCode === "MAD" ? "DH" : PT_CUR[curCode] || curCode), sum = 0;
     var cls = { present: "ok", perm: "flex", left: "late", absent: "off" };
     body.innerHTML = seen().map(function (e) {
-      var s = dayState(e), ms = ptWorkedMs(e), p = ptPayLive(e.salary, baseDays, e.hours, ms / 60000);
-      var need = Math.round(baseDays * (Number(e.hours) || 0) * 60), adv = advOf(e.id);
-      var net = cents(hoursDue(e.salary, (Number(e.min) || 0) + ptOpenMs(e) / 60000, need) - adv);
+      var s = dayState(e), ms = ptWorkedMs(e), p = ptPayLive(e.salary, baseDays, PT_H_DAY, ms / 60000), adv = advOf(e.id);
       sum += p.total;
       return "<tr><td>" + esc(e.name) + (e.job ? "<div class=\"small\">" + esc(e.job) + "</div>" : "") + "</td><td>" + esc(s.first || "--") + "</td><td>" + (s.st === "left" || s.st === "perm" ? esc(s.last) : "--") +
-        "</td><td><b>" + esc(fmtDur(ms)) + "</b></td><td>" + (p.otMin ? esc(fmtMin(p.otMin)) : "--") + "</td><td><b>" + money(p.total) + " " + sym + "</b></td><td>" + money(adv) + " " + sym + "</td><td>" + money(net) + " " + sym +
+        "</td><td><b>" + esc(fmtDur(ms)) + "</b></td><td>" + (p.otMin ? esc(fmtMin(p.otMin)) : "--") + "</td><td><b>" + money(p.total) + " " + sym + "</b></td><td>" + money(adv) + " " + sym + "</td><td>" + (ptIsCur() ? money(payroll([e])[0].rest) + " " + sym : "--") +
         "</td><td><span class=\"badge " + cls[s.st] + "\">" + esc(s.st === "present" ? t("lp_run") : t("d_" + s.st)) + "</span></td></tr>";
     }).join("");
     $("lpTot").textContent = t("lp_tot", { v: money(sum) + " " + (curCode === "MAD" ? "DH" : PT_CUR[curCode] || curCode) });
